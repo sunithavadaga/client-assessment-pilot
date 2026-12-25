@@ -703,6 +703,7 @@ async function enableCameraAndDetector() {
     }
     cameraReady = true;
     setCameraStatus("Camera and face detector are ready. You can continue.", "success");
+    showStatus("Camera is ready. You can now log in.", "success");
     const saved = getSavedSession();
     if (saved) {
       await restoreSession();
