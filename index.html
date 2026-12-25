@@ -1,0 +1,100 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <title>Client Assessment Portal</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+
+<body>
+  <main class="page-container">
+
+    <header class="portal-header">
+      <h1>Client Assessment Portal</h1>
+      <p>Secure Online Assessment</p>
+    </header>
+
+    <section class="login-card" id="loginSection">
+      <h2>Candidate Login</h2>
+
+      <p class="instructions">
+        Enter your registered Candidate ID and unique access code.
+      </p>
+
+      <form id="loginForm" autocomplete="on">
+
+        <div class="form-group">
+          <label for="candidateId">Candidate ID</label>
+          <input
+            type="text"
+            id="candidateId"
+            name="candidateId"
+            placeholder="Enter Candidate ID"
+            required
+            maxlength="64"
+            autocomplete="username"
+          >
+        </div>
+
+        <div class="form-group">
+          <label for="accessCode">Access Code</label>
+          <input
+            type="password"
+            id="accessCode"
+            name="accessCode"
+            placeholder="Enter your access code"
+            required
+            maxlength="64"
+            autocomplete="current-password"
+          >
+        </div>
+
+        <button type="submit" id="loginButton">
+          Login to Assessment
+        </button>
+
+      </form>
+
+      <p id="statusMessage" role="status" aria-live="polite"></p>
+    </section>
+
+    <section id="assessmentSection" hidden>
+      <h2 id="welcomeMessage">Welcome</h2>
+      <p id="sessionMessage"></p>
+      <p id="timerDisplay"></p>
+      <div id="assessmentArea"></div>
+    </section>
+
+    <footer>
+      <p>Client Assessment Pilot</p>
+      <p>20-minute assessment | One attempt per candidate</p>
+    </footer>
+
+  </main>
+
+  <!-- Hidden iframe receives Apps Script responses -->
+  <iframe
+    id="appsScriptFrame"
+    name="appsScriptFrame"
+    title="Assessment server communication"
+    hidden
+  ></iframe>
+
+  <!-- Requests are submitted securely over HTTPS -->
+  <form
+    id="apiForm"
+    method="POST"
+    target="appsScriptFrame"
+    hidden
+  >
+    <input type="hidden" name="payload" id="apiPayload">
+  </form>
+
+</body>
+</html>
