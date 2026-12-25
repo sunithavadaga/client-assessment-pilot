@@ -12,6 +12,11 @@ const ALLOWED_RESPONSE_ORIGINS = origin =>
   origin === "https://script.google.com" ||
   /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin);
 
+const CAMERA_INTERVAL_MINUTES = 5;
+const MEDIAPIPE_VERSION = "1.5.0";
+const FACE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/1/blaze_face_short_range.tflite";
+const MEDIAPIPE_BUNDLE_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/vision_bundle.mjs`;
+
 const QUESTIONS = [
   {
     id: "Q1", topic: "Excel", text: "A sales analyst has 99 transaction rows. Column B contains order statuses, and the analyst needs to count only rows marked Delivered. Which formula is most appropriate?",
@@ -130,6 +135,23 @@ let savePumpPromise = null;
 let isSubmitting = false;
 let isCompleted = false;
 let saveStatusNode = null;
+let backendQueue = Promise.resolve();
+let cameraPanelNode = null;
+let cameraConsentInput = null;
+let cameraEnableButton = null;
+let cameraVideoNode = null;
+let cameraStatusNode = null;
+let cameraStream = null;
+let faceDetector = null;
+let cameraReady = false;
+let faceDetectionTimer = null;
+let faceDetectionBusy = false;
+let snapshotTimer = null;
+let cameraSlots = new Set();
+let cameraFaceState = "UNKNOWN";
+let noFaceSamples = 0;
+let multipleFaceSamples = 0;
+let cameraTrackHandlersAttached = false;
 
 function createEmptyAnswers() {
   const result = {};
@@ -155,18 +177,13 @@ function decodeResponse(encoded) {
 }
 
 function callBackend(data) {
-  return new Promise((resolve, reject) => {
-    if (pendingRequest) {
-      reject(new Error("A server request is still processing. Please wait a moment."));
-      return;
-    }
-
+  const executeRequest = () => new Promise((resolve, reject) => {
     const requestId = createRequestId();
     const payload = Object.assign({}, data, { requestId });
     const timeout = setTimeout(() => {
-      pendingRequest = null;
+      if (pendingRequest && pendingRequest.requestId === requestId) pendingRequest = null;
       reject(new Error("The server did not respond in time. Check your connection and try again."));
-    }, 30000);
+    }, 45000);
 
     pendingRequest = { requestId, resolve, reject, timeout };
     apiPayload.value = JSON.stringify(payload);
@@ -175,10 +192,14 @@ function callBackend(data) {
       apiForm.submit();
     } catch (error) {
       clearTimeout(timeout);
-      pendingRequest = null;
+      if (pendingRequest && pendingRequest.requestId === requestId) pendingRequest = null;
       reject(error);
     }
   });
+
+  const queued = backendQueue.then(executeRequest, executeRequest);
+  backendQueue = queued.catch(() => undefined);
+  return queued;
 }
 
 window.addEventListener("message", event => {
@@ -256,8 +277,14 @@ function showActiveSession(data, restored) {
   sessionMessage.textContent = (restored ? "Your previous session has been restored." : "Your assessment has started.") + " Session ID: " + sessionState.sessionId;
 
   renderCurrentQuestion();
+  if (cameraPanelNode && cameraPanelNode.parentElement !== assessmentSection) {
+    assessmentSection.insertBefore(cameraPanelNode, assessmentArea);
+  }
+  if (cameraConsentInput) cameraConsentInput.closest("label").hidden = true;
+  if (cameraEnableButton) cameraEnableButton.hidden = true;
   startCountdown(sessionState.localDeadline);
   updateSaveStatus("All answers saved", "success");
+  startCameraMonitoring(data, restored).catch(error => setCameraStatus("Camera monitoring issue: " + error.message, "warning"));
 }
 
 function renderCurrentQuestion() {
@@ -503,6 +530,7 @@ async function submitAssessment(automatic) {
 function showCompleted(result) {
   if (timerInterval) clearInterval(timerInterval);
   isCompleted = true;
+  stopCameraMonitoring(true);
   isSubmitting = false;
   loginSection.hidden = true;
   assessmentSection.hidden = false;
@@ -530,6 +558,10 @@ async function handleLogin(event) {
   const accessCode = accessCodeInput.value.trim();
   if (!candidateId || !accessCode) {
     showStatus("Enter your Candidate ID and access code.", "error");
+    return;
+  }
+  if (!cameraReady || !cameraStream || !faceDetector) {
+    showStatus("Please accept the camera notice and enable your camera before logging in.", "error");
     return;
   }
 
@@ -560,6 +592,10 @@ async function handleLogin(event) {
 async function restoreSession() {
   const saved = getSavedSession();
   if (!saved) return;
+  if (!cameraReady || !cameraStream || !faceDetector) {
+    showStatus("Enable your camera to restore the existing assessment session.", "normal");
+    return;
+  }
   loginButton.disabled = true;
   showStatus("Checking your existing assessment session…");
   try {
@@ -587,5 +623,316 @@ async function restoreSession() {
   }
 }
 
+function setCameraStatus(message, kind = "normal") {
+  if (!cameraStatusNode) return;
+  cameraStatusNode.textContent = message;
+  cameraStatusNode.dataset.state = kind;
+}
+
+function makeCameraElement(tag, className, text) {
+  const el = document.createElement(tag);
+  if (className) el.className = className;
+  if (text) el.textContent = text;
+  return el;
+}
+
+function initializeCameraPanel() {
+  if (!loginSection || !loginForm) return;
+  cameraPanelNode = makeCameraElement("section", "camera-panel");
+  const heading = makeCameraElement("h3", "camera-panel-title", "Camera monitoring and consent");
+  const notice = makeCameraElement("p", "camera-notice",
+    "This pilot uses your webcam during the assessment. One photo is saved when the test starts and then every 5 minutes. Face presence and face count are checked on this device. Photos are uploaded to the assessment team's Google Drive for review. The face-detection library may send technical usage/performance metrics to its provider, but the video frames used for face detection are processed on this device. Camera alerts do not automatically stop your test. This pilot does not identify a person's identity.");
+  const consentLabel = makeCameraElement("label", "camera-consent-label");
+  cameraConsentInput = document.createElement("input");
+  cameraConsentInput.type = "checkbox";
+  cameraConsentInput.id = "cameraConsent";
+  const consentText = makeCameraElement("span", "", "I have read the notice and consent to webcam monitoring for this assessment.");
+  consentLabel.append(cameraConsentInput, consentText);
+
+  cameraEnableButton = makeCameraElement("button", "camera-enable-button", "Enable camera and check readiness");
+  cameraEnableButton.type = "button";
+  cameraVideoNode = document.createElement("video");
+  cameraVideoNode.className = "camera-preview";
+  cameraVideoNode.autoplay = true;
+  cameraVideoNode.playsInline = true;
+  cameraVideoNode.muted = true;
+  cameraVideoNode.setAttribute("aria-label", "Your webcam preview");
+  cameraStatusNode = makeCameraElement("p", "camera-status", "Camera is not enabled.");
+  cameraPanelNode.append(heading, notice, consentLabel, cameraEnableButton, cameraVideoNode, cameraStatusNode);
+  loginSection.insertBefore(cameraPanelNode, loginForm);
+  loginButton.disabled = true;
+  cameraEnableButton.addEventListener("click", enableCameraAndDetector);
+  const saved = getSavedSession();
+  if (saved) {
+    showStatus("An existing attempt was found. Enable the camera to resume it; do not request a new login.", "normal");
+  } else {
+    showStatus("Please enable your camera before candidate login.", "normal");
+  }
+}
+
+async function enableCameraAndDetector() {
+  if (!cameraConsentInput.checked) {
+    setCameraStatus("Please tick the consent checkbox before enabling the camera.", "warning");
+    return;
+  }
+  cameraEnableButton.disabled = true;
+  setCameraStatus("Requesting camera permission…");
+  try {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      throw new Error("This browser does not support webcam access. Use an updated Chrome or Edge browser over HTTPS.");
+    }
+    if (!cameraStream) {
+      cameraStream = await navigator.mediaDevices.getUserMedia({
+        audio: false,
+        video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }
+      });
+      cameraVideoNode.srcObject = cameraStream;
+      await cameraVideoNode.play();
+      attachCameraTrackEvents();
+    }
+    setCameraStatus("Loading on-device face detector…");
+    if (!faceDetector) {
+      const visionModule = await import(MEDIAPIPE_BUNDLE_URL);
+      const FaceDetector = visionModule.FaceDetector;
+      if (!FaceDetector) throw new Error("The face detector module could not be loaded.");
+      faceDetector = await FaceDetector.createFromOptions({
+        baseOptions: { modelAssetPath: FACE_MODEL_URL, delegate: "CPU" },
+        runningMode: "VIDEO",
+        minDetectionConfidence: 0.55
+      });
+    }
+    cameraReady = true;
+    setCameraStatus("Camera and face detector are ready. You can continue.", "success");
+    const saved = getSavedSession();
+    if (saved) {
+      await restoreSession();
+    } else {
+      loginButton.disabled = false;
+    }
+  } catch (error) {
+    cameraReady = false;
+    setCameraStatus(error.message || "Camera setup failed. Please retry.", "warning");
+    loginButton.disabled = true;
+    if (cameraStream) {
+      cameraStream.getTracks().forEach(track => track.stop());
+      cameraStream = null;
+      cameraTrackHandlersAttached = false;
+      cameraVideoNode.srcObject = null;
+    }
+  } finally {
+    cameraEnableButton.disabled = false;
+  }
+}
+
+function attachCameraTrackEvents() {
+  if (!cameraStream || cameraTrackHandlersAttached) return;
+  cameraTrackHandlersAttached = true;
+  const track = cameraStream.getVideoTracks()[0];
+  if (!track) return;
+  track.addEventListener("ended", () => {
+    cameraReady = false;
+    setCameraStatus("Camera interrupted. The assessment will continue, and an alert has been recorded.", "warning");
+    logCameraEvent("CAMERA_INTERRUPTED", "Video track ended or camera was disconnected.");
+  });
+  track.addEventListener("mute", () => {
+    setCameraStatus("Camera temporarily unavailable. Please check the camera.", "warning");
+    logCameraEvent("CAMERA_INTERRUPTED", "Video track became muted.");
+  });
+  track.addEventListener("unmute", () => {
+    setCameraStatus("Camera feed restored.", "success");
+    logCameraEvent("CAMERA_RESTORED", "Video track resumed.");
+  });
+}
+
+function buildCameraPhotoDataUrl() {
+  if (!cameraVideoNode || cameraVideoNode.readyState < 2 || !cameraVideoNode.videoWidth) {
+    throw new Error("Camera preview is not ready.");
+  }
+  const maxWidth = 480;
+  const ratio = Math.min(1, maxWidth / cameraVideoNode.videoWidth);
+  const width = Math.max(1, Math.round(cameraVideoNode.videoWidth * ratio));
+  const height = Math.max(1, Math.round(cameraVideoNode.videoHeight * ratio));
+  const canvas = document.createElement("canvas");
+  canvas.width = width;
+  canvas.height = height;
+  const context = canvas.getContext("2d", { alpha: false });
+  context.drawImage(cameraVideoNode, 0, 0, width, height);
+  return canvas.toDataURL("image/jpeg", 0.58);
+}
+
+async function uploadCameraPhoto(captureType, slot) {
+  if (!sessionState || isCompleted || !cameraReady) return false;
+  try {
+    const dataUrl = buildCameraPhotoDataUrl();
+    setCameraStatus(slot === 0 ? "Saving your initial camera photo…" : "Saving scheduled camera photo…");
+    const result = await callBackend({
+      action: "uploadCameraPhoto",
+      candidateId: sessionState.candidateId,
+      sessionToken: sessionState.sessionToken,
+      captureType: captureType,
+      photoSlot: slot,
+      dataUrl: dataUrl
+    });
+    if (result.completed || result.code === "TIME_EXPIRED" || result.code === "ALREADY_SUBMITTED") {
+      showCompleted(result);
+      return false;
+    }
+    if (!result.ok) throw new Error(result.message || "Camera photo could not be saved.");
+    if (Array.isArray(result.cameraSlots)) cameraSlots = new Set(result.cameraSlots.map(Number));
+    else cameraSlots.add(slot);
+    setCameraStatus("Camera active. Last photo saved at " + new Date(result.capturedAt || Date.now()).toLocaleTimeString() + ".", "success");
+    return true;
+  } catch (error) {
+    setCameraStatus("Camera photo upload failed: " + error.message, "warning");
+    return false;
+  }
+}
+
+async function logCameraEvent(eventType, details) {
+  if (!sessionState || isCompleted) return;
+  try {
+    await callBackend({
+      action: "logCameraEvent",
+      candidateId: sessionState.candidateId,
+      sessionToken: sessionState.sessionToken,
+      eventType: eventType,
+      details: details || ""
+    });
+  } catch (error) {
+    setCameraStatus("Could not record a camera alert. " + error.message, "warning");
+  }
+}
+
+function startFaceDetectionLoop() {
+  if (faceDetectionTimer) clearInterval(faceDetectionTimer);
+  faceDetectionTimer = setInterval(async () => {
+    if (!cameraReady || !faceDetector || !cameraVideoNode || cameraVideoNode.readyState < 2 || faceDetectionBusy || isCompleted) return;
+    faceDetectionBusy = true;
+    try {
+      const result = faceDetector.detectForVideo(cameraVideoNode, performance.now());
+      const count = result && Array.isArray(result.detections) ? result.detections.length : 0;
+      if (count === 0) {
+        noFaceSamples++;
+        multipleFaceSamples = 0;
+        if (noFaceSamples >= 3 && cameraFaceState !== "NO_FACE") {
+          cameraFaceState = "NO_FACE";
+          setCameraStatus("Alert: no face detected. Your assessment continues.", "warning");
+          logCameraEvent("NO_FACE", "No face detected in three consecutive checks.");
+        }
+      } else if (count >= 2) {
+        multipleFaceSamples++;
+        noFaceSamples = 0;
+        if (multipleFaceSamples >= 2 && cameraFaceState !== "MULTIPLE_FACES") {
+          cameraFaceState = "MULTIPLE_FACES";
+          setCameraStatus("Alert: multiple faces detected. Your assessment continues.", "warning");
+          logCameraEvent("MULTIPLE_FACES", "Detected " + count + " faces in consecutive checks.");
+        }
+      } else {
+        noFaceSamples = 0;
+        multipleFaceSamples = 0;
+        if (cameraFaceState === "NO_FACE" || cameraFaceState === "MULTIPLE_FACES") {
+          cameraFaceState = "ONE_FACE";
+          setCameraStatus("One face detected. Camera monitoring is active.", "success");
+          logCameraEvent("FACE_VISIBLE_AGAIN", "A single face is visible again.");
+        } else {
+          cameraFaceState = "ONE_FACE";
+          if (!cameraStatusNode.dataset.state || cameraStatusNode.dataset.state === "normal") {
+            setCameraStatus("One face detected. Camera monitoring is active.", "success");
+          }
+        }
+      }
+    } catch (error) {
+      setCameraStatus("Face detection temporarily unavailable. Your assessment continues.", "warning");
+      logCameraEvent("FACE_DETECTOR_ERROR", "Face detector raised an error.");
+    } finally {
+      faceDetectionBusy = false;
+    }
+  }, 1800);
+}
+
+function scheduleNextCameraSnapshot(startMs, deadlineMs) {
+  if (snapshotTimer) clearTimeout(snapshotTimer);
+  if (isCompleted || !sessionState) return;
+  const intervalMs = CAMERA_INTERVAL_MINUTES * 60 * 1000;
+  const maxSlot = Math.floor((deadlineMs - startMs - 1) / intervalMs);
+  let missing = [];
+  for (let slot = 1; slot <= maxSlot; slot++) {
+    if (!cameraSlots.has(slot)) missing.push(slot);
+  }
+  if (!missing.length) return;
+
+  const now = Date.now();
+  const due = missing.filter(slot => startMs + slot * intervalMs <= now);
+  if (due.length) {
+    const currentDueSlot = due[due.length - 1];
+    const missedBefore = due.slice(0, -1);
+    if (missedBefore.length) {
+      missedBefore.forEach(slot => cameraSlots.add(slot));
+      logCameraEvent("MISSED_SNAPSHOT", "slots=" + missedBefore.join(","));
+    }
+    snapshotTimer = setTimeout(async () => {
+      const ok = await uploadCameraPhoto("SCHEDULED_SNAPSHOT", currentDueSlot);
+      if (ok) scheduleNextCameraSnapshot(startMs, deadlineMs);
+      else if (!isCompleted) snapshotTimer = setTimeout(() => scheduleNextCameraSnapshot(startMs, deadlineMs), 30000);
+    }, 250);
+    return;
+  }
+
+  const nextSlot = missing[0];
+  const dueAt = startMs + nextSlot * intervalMs;
+  snapshotTimer = setTimeout(async () => {
+    const ok = await uploadCameraPhoto("SCHEDULED_SNAPSHOT", nextSlot);
+    if (ok) scheduleNextCameraSnapshot(startMs, deadlineMs);
+    else if (!isCompleted) snapshotTimer = setTimeout(() => scheduleNextCameraSnapshot(startMs, deadlineMs), 30000);
+  }, Math.max(0, dueAt - now));
+}
+
+async function startCameraMonitoring(data, restored) {
+  if (!cameraReady || !cameraStream || !faceDetector) {
+    setCameraStatus("Camera is not ready. Contact the administrator.", "warning");
+    return;
+  }
+  const startMs = new Date(data.startTime).getTime();
+  const deadlineMs = new Date(data.deadline).getTime();
+  if (!Number.isFinite(startMs) || !Number.isFinite(deadlineMs)) {
+    setCameraStatus("Camera schedule could not be calculated.", "warning");
+    return;
+  }
+  cameraSlots = new Set(Array.isArray(data.cameraSlots) ? data.cameraSlots.map(Number) : []);
+  startFaceDetectionLoop();
+  if (!cameraSlots.has(0)) {
+    const initialSaved = await uploadCameraPhoto("INITIAL_SNAPSHOT", 0);
+    if (!initialSaved && !isCompleted) {
+      snapshotTimer = setTimeout(async () => {
+        const retried = await uploadCameraPhoto("INITIAL_SNAPSHOT", 0);
+        if (retried) scheduleNextCameraSnapshot(startMs, deadlineMs);
+        else if (!isCompleted) snapshotTimer = setTimeout(() => scheduleNextCameraSnapshot(startMs, deadlineMs), 30000);
+      }, 15000);
+      return;
+    }
+  }
+  scheduleNextCameraSnapshot(startMs, deadlineMs);
+}
+
+function stopCameraMonitoring(stopTracks) {
+  if (faceDetectionTimer) clearInterval(faceDetectionTimer);
+  faceDetectionTimer = null;
+  if (snapshotTimer) clearTimeout(snapshotTimer);
+  snapshotTimer = null;
+  faceDetectionBusy = false;
+  if (faceDetector && typeof faceDetector.close === "function") {
+    try { faceDetector.close(); } catch (ignored) {}
+  }
+  faceDetector = null;
+  cameraReady = false;
+  if (stopTracks && cameraStream) {
+    cameraStream.getTracks().forEach(track => track.stop());
+    cameraStream = null;
+    cameraTrackHandlersAttached = false;
+    if (cameraVideoNode) cameraVideoNode.srcObject = null;
+  }
+  if (cameraStatusNode && isCompleted) setCameraStatus("Assessment ended. Camera monitoring has stopped.", "success");
+}
+
+initializeCameraPanel();
 loginForm.addEventListener("submit", handleLogin);
-document.addEventListener("DOMContentLoaded", restoreSession);
