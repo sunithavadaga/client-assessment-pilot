@@ -1,5 +1,5 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 24 PYTHON AUTOSAVE + FUNCTION-2
+ CLIENT ASSESSMENT PILOT — STEP 25 SHEET STRUCTURE + PYTHON AUTOSAVE
  10 sample MCQs | 20-minute test | autosave | grading
  The answer key is NOT present in this public file.
 ****************************************************/
@@ -848,15 +848,21 @@ function showCompleted(result) {
   title.textContent = "Thank you. Your assessment has been submitted.";
   const score = document.createElement("p");
   score.className = "final-score";
-  score.textContent = "Your score: " + (Number(result.score || 0)) + " / 10";
+  score.textContent = "MCQ score: " + (Number(result.score || 0)) + " / 10";
   const pythonScore = document.createElement("p");
   pythonScore.className = "final-score";
   pythonScore.textContent = "Python score: " + Number(result.pythonScore || 0) + " / 30";
+  const totalScore = document.createElement("p");
+  totalScore.className = "final-score";
+  const combinedScore = result.totalScore == null
+    ? Number(result.score || 0) + Number(result.pythonScore || 0)
+    : Number(result.totalScore || 0);
+  totalScore.textContent = "Total score: " + combinedScore + " / 40";
   const pythonFeedback = document.createElement("p");
   pythonFeedback.textContent = result.pythonFeedback || (result.pythonStatus === "NOT_RUN" ? "Python task was not run before submission." : "Python evaluation status: " + (result.pythonStatus || "PENDING"));
   const note = document.createElement("p");
   note.textContent = "Your responses have been recorded. You cannot start another attempt with this candidate ID.";
-  card.append(title, score, pythonScore, pythonFeedback, note);
+  card.append(title, score, pythonScore, totalScore, pythonFeedback, note);
   assessmentArea.appendChild(card);
 }
 
