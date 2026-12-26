@@ -1,5 +1,5 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 25 SHEET STRUCTURE + PYTHON AUTOSAVE
+ CLIENT ASSESSMENT PILOT — STEP 26 PYTHON SOURCE + CSV FILE STORAGE
  10 sample MCQs | 20-minute test | autosave | grading
  The answer key is NOT present in this public file.
 ****************************************************/
@@ -583,7 +583,7 @@ async function savePythonDraftNow(code) {
     throw new Error(result.message || "Python draft could not be saved.");
   }
   pythonLastSavedCode = snapshot;
-  setPythonStatus("Latest Python code saved to the server.", "success");
+  setPythonStatus("Latest source code saved securely as your candidate .py file.", "success");
   return true;
 }
 
@@ -627,7 +627,7 @@ async function savePythonExecution(code, result) {
     pythonLastSavedCode = snapshot;
     // Do not overwrite a newer edit that arrived while this Run was being saved.
     const isSaved = response.runStatus === "RUN_SAVED";
-    setPythonStatus(response.message || (isSaved ? "Latest Run saved." : "Run saved, but output needs attention."), isSaved ? "success" : "error");
+    setPythonStatus(response.message || (isSaved ? "Source .py and submission.csv saved." : "Run saved, but output needs attention."), isSaved ? "success" : "error");
     return true;
   })();
   pythonRunSavePromise = thisRunPromise;
@@ -667,11 +667,11 @@ function renderPythonSection() {
   intro.textContent = "Total: 30 marks (15 marks for a completely correct Total_Sales column and 15 marks for a completely correct Running_Total column). Calculate both values for every record, preserve the original dataset order (ascending ID), and submit one row per input record.";
   const instructions = document.createElement("ol");
   [
-    "Write your solution in the solution.py file in the OneCompiler workspace.",
+    "Write your solution in solution.py. The portal saves your source as a candidate-specific .py file in the assessment team Drive.",
     "Read the supplied file using: pd.read_csv('dataset/dataset.csv').",
     "Create submission.csv with exactly " + String(sessionState.function2RowCount || 50) + " data rows and columns: ID, Total_Sales, Running_Total.",
     "Keep submission.to_csv('submission.csv', index=False) as the last line of solution.py.",
-    "Click Run and wait until the workspace confirms that the output has been saved. The public sample_submission.csv is included for reference."
+    "Click Run and wait for confirmation that your .py source and submission.csv output have been saved. The public sample_submission.csv is included for reference."
   ].forEach(text => {
     const item = document.createElement("li");
     item.textContent = text;
