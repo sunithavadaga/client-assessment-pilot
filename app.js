@@ -1,5 +1,5 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 22
+ CLIENT ASSESSMENT PILOT — STEP 24 PYTHON AUTOSAVE + FUNCTION-2
  10 sample MCQs | 20-minute test | autosave | grading
  The answer key is NOT present in this public file.
 ****************************************************/
@@ -152,6 +152,16 @@ let cameraFaceState = "UNKNOWN";
 let noFaceSamples = 0;
 let multipleFaceSamples = 0;
 let cameraTrackHandlersAttached = false;
+let pythonEditorFrame = null;
+let pythonEditorStatusNode = null;
+let pythonDraftTimer = null;
+let pythonLatestCode = "";
+let pythonLastSavedCode = null;
+let pythonLatestExecutionResult = null;
+let pythonRunSavePromise = null;
+let pythonEditorReady = false;
+let pythonInitialCode = "";
+let pythonAssessmentRendered = false;
 
 function createEmptyAnswers() {
   const result = {};
@@ -203,6 +213,13 @@ function callBackend(data) {
 }
 
 window.addEventListener("message", event => {
+  if (pythonEditorFrame && event.source === pythonEditorFrame.contentWindow) {
+    let expectedOrigin = "";
+    try { expectedOrigin = new URL(pythonEditorFrame.src).origin; } catch (error) { return; }
+    if (event.origin !== expectedOrigin) return;
+    handleOneCompilerMessage(event.data);
+    return;
+  }
   if (!ALLOWED_RESPONSE_ORIGINS(event.origin)) return;
   const message = event.data;
   if (!message || message.type !== "CLIENT_ASSESSMENT_RESPONSE" || typeof message.payload !== "string") return;
@@ -260,12 +277,23 @@ function applyServerAnswers(serverAnswers) {
 }
 
 function showActiveSession(data, restored) {
+  pythonInitialCode = data.pythonState && typeof data.pythonState.pythonCode === "string"
+    ? data.pythonState.pythonCode : buildPythonStarterCode();
+  pythonLatestCode = pythonInitialCode;
+  pythonLastSavedCode = pythonInitialCode;
+  pythonLatestExecutionResult = null;
+  pythonEditorReady = false;
+  pythonAssessmentRendered = false;
+
   sessionState = {
     candidateId: data.candidateId,
     sessionToken: data.sessionToken || (getSavedSession() || {}).sessionToken,
     candidateName: data.candidateName,
     sessionId: data.sessionId,
     deadline: data.deadline,
+    function2DatasetCsv: String(data.function2DatasetCsv || ""),
+    function2SampleCsv: String(data.function2SampleCsv || ""),
+    function2RowCount: Number(data.function2RowCount || 0),
     localDeadline: Number.isFinite(Number(data.remainingMs))
       ? Date.now() + Number(data.remainingMs)
       : new Date(data.deadline).getTime()
@@ -371,9 +399,9 @@ function renderCurrentQuestion() {
   const submit = document.createElement("button");
   submit.type = "button";
   submit.className = "submit-button";
-  submit.textContent = "Submit assessment";
+  submit.textContent = "Review answers";
   submit.disabled = isSubmitting;
-  submit.addEventListener("click", () => submitAssessment(false));
+  submit.addEventListener("click", () => showReviewSummary());
 
   const saveStatus = document.createElement("p");
   saveStatus.id = "answerSaveStatus";
@@ -432,15 +460,272 @@ function showReviewSummary() {
     currentQuestionIndex = 0;
     renderCurrentQuestion();
   });
+  const continueButton = document.createElement("button");
+  continueButton.type = "button";
+  continueButton.className = "submit-button";
+  continueButton.textContent = "Continue to Python coding";
+  continueButton.disabled = isSubmitting;
+  continueButton.addEventListener("click", () => renderPythonSection());
+  actions.append(back, continueButton);
+  assessmentArea.appendChild(actions);
+  updateSaveStatus("Answers are saved automatically when you select an option.", "success");
+}
+
+function setPythonStatus(message, kind = "normal") {
+  if (!pythonEditorStatusNode) return;
+  pythonEditorStatusNode.textContent = message;
+  pythonEditorStatusNode.style.color = kind === "error" ? "#b91c1c" : kind === "success" ? "#15803d" : "#64748b";
+}
+
+function buildPythonRunnerCode() {
+  return [
+    "from pathlib import Path",
+    "import runpy",
+    "import sys",
+    "",
+    "solution = Path('solution.py')",
+    "if not solution.exists():",
+    "    raise FileNotFoundError('Please write your answer in solution.py.')",
+    "runpy.run_path(str(solution), run_name='__main__')",
+    "output_file = Path('submission.csv')",
+    "if not output_file.exists():",
+    "    raise FileNotFoundError('Your code must create submission.csv.')",
+    "print('\\n__SUBMISSION_CSV_START__')",
+    "print(output_file.read_text(encoding='utf-8'), end='')",
+    "if not output_file.read_text(encoding='utf-8').endswith('\\n'):",
+    "    print()",
+    "print('__SUBMISSION_CSV_END__')",
+    ""
+  ].join("\n");
+}
+
+function buildPythonStarterCode() {
+  return [
+    "import pandas as pd",
+    "",
+    "# Read the supplied public dataset",
+    "df = pd.read_csv('dataset/dataset.csv')",
+    "",
+    "# TODO 1: Calculate Total_Sales for each row's Category.",
+    "# TODO 2: Calculate Running_Total within each Category, in the original row order.",
+    "# TODO 3: Create a DataFrame named submission with exactly these columns:",
+    "#         ID, Total_Sales, Running_Total",
+    "submission = pd.DataFrame()  # Replace this with your completed result.",
+    "",
+    "# This must remain the last line of your solution.py file.",
+    "submission.to_csv('submission.csv', index=False)",
+    ""
+  ].join("\n");
+}
+
+function extractPythonCodeFromFiles(files) {
+  if (!Array.isArray(files)) return null;
+  const file = files.find(item => {
+    const name = String(item && (item.name || item.path || item.fileName) || "").replace(/\\/g, "/");
+    return name === "solution.py" || name.endsWith("/solution.py");
+  });
+  if (!file) return null;
+  if (typeof file.content === "string") return file.content;
+  if (typeof file.code === "string") return file.code;
+  return null;
+}
+
+function populatePythonAssessmentFiles() {
+  if (!pythonEditorFrame || !pythonEditorFrame.contentWindow || isCompleted) return;
+  const savedCode = pythonInitialCode;
+  if (!sessionState.function2DatasetCsv || !sessionState.function2SampleCsv || !sessionState.function2RowCount) {
+    setPythonStatus("The official Function-2 dataset could not be loaded from the assessment server. Please contact the administrator.", "error");
+    return;
+  }
+  const files = [
+    { name: "main.py", content: buildPythonRunnerCode() },
+    { name: "solution.py", content: savedCode },
+    { name: "dataset/dataset.csv", content: sessionState.function2DatasetCsv },
+    { name: "dataset/sample_submission.csv", content: sessionState.function2SampleCsv }
+  ];
+  pythonEditorFrame.contentWindow.postMessage({
+    eventType: "populateCode",
+    language: "python",
+    files: files
+  }, "*");
+  pythonLatestCode = savedCode;
+  pythonEditorReady = true;
+  setPythonStatus("Python workspace loaded. Write your solution in solution.py; dataset files are included.", "success");
+}
+
+function schedulePythonDraftSave(code) {
+  if (!sessionState || isCompleted || isSubmitting) return;
+  pythonLatestCode = String(code == null ? "" : code);
+  pythonInitialCode = pythonLatestCode;
+  if (pythonDraftTimer) clearTimeout(pythonDraftTimer);
+  setPythonStatus("Code changed. Saving your latest draft…");
+  pythonDraftTimer = setTimeout(() => {
+    pythonDraftTimer = null;
+    savePythonDraftNow(pythonLatestCode).catch(error => setPythonStatus("Draft save failed: " + error.message, "error"));
+  }, 1300);
+}
+
+async function savePythonDraftNow(code) {
+  if (!sessionState || isCompleted) return true;
+  const snapshot = String(code == null ? "" : code);
+  if (snapshot === pythonLastSavedCode) return true;
+  const result = await callBackend({
+    action: "savePythonDraft",
+    candidateId: sessionState.candidateId,
+    sessionToken: sessionState.sessionToken,
+    pythonCode: snapshot
+  });
+  if (!result.ok) {
+    if (result.completed || result.code === "TIME_EXPIRED" || result.code === "ALREADY_SUBMITTED") {
+      showCompleted(result);
+      return false;
+    }
+    throw new Error(result.message || "Python draft could not be saved.");
+  }
+  pythonLastSavedCode = snapshot;
+  setPythonStatus("Latest Python code saved to the server.", "success");
+  return true;
+}
+
+async function flushPythonDraft() {
+  if (pythonDraftTimer) {
+    clearTimeout(pythonDraftTimer);
+    pythonDraftTimer = null;
+  }
+  if (pythonRunSavePromise) {
+    await pythonRunSavePromise;
+  }
+  return savePythonDraftNow(pythonLatestCode);
+}
+
+async function savePythonExecution(code, result) {
+  if (!sessionState || isCompleted) return;
+  const snapshot = String(code == null ? "" : code);
+  const stdout = String(result && result.stdout != null ? result.stdout : "");
+  const stderr = String(result && (result.stderr || result.error) != null ? (result.stderr || result.error) : "");
+  let exitCode = null;
+  if (result && result.exitCode != null && Number.isFinite(Number(result.exitCode))) exitCode = Number(result.exitCode);
+  else if (result && result.code != null && Number.isFinite(Number(result.code))) exitCode = Number(result.code);
+
+  const thisRunPromise = (async () => {
+    const response = await callBackend({
+      action: "savePythonRun",
+      candidateId: sessionState.candidateId,
+      sessionToken: sessionState.sessionToken,
+      pythonCode: snapshot,
+      stdout: stdout,
+      stderr: stderr,
+      exitCode: exitCode
+    });
+    if (!response.ok) {
+      if (response.completed || response.code === "TIME_EXPIRED" || response.code === "ALREADY_SUBMITTED") {
+        showCompleted(response);
+        return false;
+      }
+      throw new Error(response.message || "Python run could not be saved.");
+    }
+    pythonLastSavedCode = snapshot;
+    // Do not overwrite a newer edit that arrived while this Run was being saved.
+    const isSaved = response.runStatus === "RUN_SAVED";
+    setPythonStatus(response.message || (isSaved ? "Latest Run saved." : "Run saved, but output needs attention."), isSaved ? "success" : "error");
+    return true;
+  })();
+  pythonRunSavePromise = thisRunPromise;
+
+  try { return await thisRunPromise; }
+  finally {
+    if (pythonRunSavePromise === thisRunPromise) pythonRunSavePromise = null;
+  }
+}
+
+function handleOneCompilerMessage(data) {
+  if (!data || typeof data !== "object" || !data.language || !Array.isArray(data.files) || isCompleted) return;
+  const code = extractPythonCodeFromFiles(data.files);
+  if (code !== null) schedulePythonDraftSave(code);
+
+  if (data.result && typeof data.result.stdout === "string") {
+    const executedCode = code !== null ? code : pythonLatestCode;
+    pythonLatestExecutionResult = data.result;
+    if (pythonDraftTimer) {
+      clearTimeout(pythonDraftTimer);
+      pythonDraftTimer = null;
+    }
+    setPythonStatus("Run completed. Saving the exact code and output…");
+    savePythonExecution(executedCode, data.result).catch(error => setPythonStatus("Run save failed: " + error.message, "error"));
+  }
+}
+
+function renderPythonSection() {
+  if (!sessionState || isCompleted) return;
+  pythonAssessmentRendered = true;
+  assessmentArea.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.className = "question-text";
+  heading.textContent = "Section 2 – Python Pandas Coding Task (Function-2)";
+  const intro = document.createElement("p");
+  intro.textContent = "Total: 30 marks (15 marks for a completely correct Total_Sales column and 15 marks for a completely correct Running_Total column). Calculate both values for every record, preserve the original dataset order (ascending ID), and submit one row per input record.";
+  const instructions = document.createElement("ol");
+  [
+    "Write your solution in the solution.py file in the OneCompiler workspace.",
+    "Read the supplied file using: pd.read_csv('dataset/dataset.csv').",
+    "Create submission.csv with exactly " + String(sessionState.function2RowCount || 50) + " data rows and columns: ID, Total_Sales, Running_Total.",
+    "Keep submission.to_csv('submission.csv', index=False) as the last line of solution.py.",
+    "Click Run and wait until the workspace confirms that the output has been saved. The public sample_submission.csv is included for reference."
+  ].forEach(text => {
+    const item = document.createElement("li");
+    item.textContent = text;
+    instructions.appendChild(item);
+  });
+
+  const workspace = document.createElement("div");
+  workspace.className = "python-workspace";
+  const label = document.createElement("h4");
+  label.textContent = "Python coding workspace";
+  pythonEditorFrame = document.createElement("iframe");
+  pythonEditorFrame.id = "oneCompilerPythonEditor";
+  pythonEditorFrame.title = "Python coding workspace";
+  pythonEditorFrame.src = "https://onecompiler.org/embed/python?codeChangeEvent=true&listenToEvents=true&hideLanguageSelection=true&hideNew=true&hideTitle=true";
+  pythonEditorFrame.loading = "eager";
+  pythonEditorFrame.setAttribute("allowfullscreen", "allowfullscreen");
+  pythonEditorFrame.style.width = "100%";
+  pythonEditorFrame.style.minHeight = "540px";
+  pythonEditorFrame.style.border = "1px solid #cbd5e1";
+  pythonEditorFrame.style.borderRadius = "12px";
+  pythonEditorFrame.addEventListener("load", () => setTimeout(populatePythonAssessmentFiles, 1800));
+
+  pythonEditorStatusNode = document.createElement("p");
+  pythonEditorStatusNode.className = "save-status";
+  pythonEditorStatusNode.setAttribute("role", "status");
+  pythonEditorStatusNode.textContent = "Loading Python workspace…";
+  workspace.append(label, pythonEditorFrame, pythonEditorStatusNode);
+
+  const buttons = document.createElement("div");
+  buttons.className = "review-actions";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "secondary-button";
+  back.textContent = "Back to MCQs";
+  back.disabled = isSubmitting;
+  back.addEventListener("click", async () => {
+    try {
+      const saved = await flushPythonDraft();
+      if (saved === false || isCompleted) return;
+      pythonEditorFrame = null;
+      renderCurrentQuestion();
+    } catch (error) {
+      setPythonStatus("Could not save your latest code. Please stay on this section and retry. " + error.message, "error");
+    }
+  });
   const submit = document.createElement("button");
   submit.type = "button";
   submit.className = "submit-button";
   submit.textContent = "Submit assessment";
   submit.disabled = isSubmitting;
   submit.addEventListener("click", () => submitAssessment(false));
-  actions.append(back, submit);
-  assessmentArea.appendChild(actions);
-  updateSaveStatus("Answers are saved automatically when you select an option.", "success");
+  buttons.append(back, submit);
+
+  assessmentArea.append(heading, intro, instructions, workspace, buttons);
 }
 
 async function flushAnswers() {
@@ -506,10 +791,18 @@ async function submitAssessment(automatic) {
   if (!automatic && !window.confirm("Submit your assessment now? You will not be able to change your answers after submission.")) return;
 
   isSubmitting = true;
-  updateSaveStatus(automatic ? "Time is up. Submitting your answers…" : "Saving and submitting your answers…");
+  const submittingText = automatic ? "Time is up. Saving and submitting your answers…" : "Saving and submitting your answers…";
+  if (pythonAssessmentRendered) {
+    setPythonStatus(submittingText);
+    if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "none";
+  } else {
+    updateSaveStatus(submittingText);
+  }
   try {
     const saved = await flushAnswers();
     if (saved === false || isCompleted) return;
+    const pythonSaved = await flushPythonDraft();
+    if (pythonSaved === false || isCompleted) return;
 
     const result = await callBackend({
       action: "submitAssessment",
@@ -521,15 +814,25 @@ async function submitAssessment(automatic) {
     if (!result.ok) throw new Error(result.message || "Submission could not be completed.");
     showCompleted(result);
   } catch (error) {
-    updateSaveStatus("Submission issue: " + error.message + ". Your previously saved answers remain on the server.", "error");
+    const message = "Submission issue: " + error.message + ". Your previously saved work remains on the server.";
+    if (pythonAssessmentRendered) {
+      setPythonStatus(message, "error");
+      if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
+    } else {
+      updateSaveStatus(message, "error");
+    }
   } finally {
     isSubmitting = false;
+    if (!isCompleted && pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
   }
 }
 
 function showCompleted(result) {
   if (timerInterval) clearInterval(timerInterval);
+  if (pythonDraftTimer) clearTimeout(pythonDraftTimer);
+  pythonDraftTimer = null;
   isCompleted = true;
+  pythonEditorFrame = null;
   stopCameraMonitoring(true);
   isSubmitting = false;
   loginSection.hidden = true;
@@ -546,9 +849,14 @@ function showCompleted(result) {
   const score = document.createElement("p");
   score.className = "final-score";
   score.textContent = "Your score: " + (Number(result.score || 0)) + " / 10";
+  const pythonScore = document.createElement("p");
+  pythonScore.className = "final-score";
+  pythonScore.textContent = "Python score: " + Number(result.pythonScore || 0) + " / 30";
+  const pythonFeedback = document.createElement("p");
+  pythonFeedback.textContent = result.pythonFeedback || (result.pythonStatus === "NOT_RUN" ? "Python task was not run before submission." : "Python evaluation status: " + (result.pythonStatus || "PENDING"));
   const note = document.createElement("p");
   note.textContent = "Your responses have been recorded. You cannot start another attempt with this candidate ID.";
-  card.append(title, score, note);
+  card.append(title, score, pythonScore, pythonFeedback, note);
   assessmentArea.appendChild(card);
 }
 
@@ -703,7 +1011,6 @@ async function enableCameraAndDetector() {
     }
     cameraReady = true;
     setCameraStatus("Camera and face detector are ready. You can continue.", "success");
-    showStatus("Camera is ready. Enter your candidate details to log in.", "success");
     const saved = getSavedSession();
     if (saved) {
       await restoreSession();
