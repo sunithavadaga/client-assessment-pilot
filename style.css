@@ -362,3 +362,58 @@ footer { text-align: center; color: #64748b; font-size: 13px; padding: 35px 10px
   .camera-consent-label { font-size: 10.5px; }
   .login-card { row-gap: 4px; }
 }
+
+/* Step 24 — Function-2 Python/Pandas coding section */
+#assessmentArea .python-workspace {
+  width: 100%;
+  margin: 18px 0;
+  padding: 14px;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  background: #f8fafc;
+  box-sizing: border-box;
+}
+
+#assessmentArea .python-workspace h4 {
+  margin: 0 0 10px;
+  color: #173b70;
+  font-size: 17px;
+}
+
+#assessmentArea #oneCompilerPythonEditor {
+  display: block;
+  min-height: 540px;
+  background: #fff;
+}
+
+#assessmentArea .python-workspace .save-status {
+  margin: 10px 0 0;
+  min-height: 20px;
+  line-height: 1.45;
+}
+
+#assessmentArea > ol {
+  padding-left: 24px;
+  line-height: 1.65;
+  color: #334155;
+}
+
+#assessmentArea > ol li {
+  margin: 4px 0;
+}
+
+@media (max-width: 760px) {
+  #assessmentArea .python-workspace {
+    padding: 8px;
+    margin: 12px 0;
+  }
+
+  #assessmentArea #oneCompilerPythonEditor {
+    min-height: 480px;
+  }
+
+  #assessmentArea > ol {
+    padding-left: 20px;
+    font-size: 13px;
+  }
+}
