@@ -1,5 +1,5 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 30: 20 MCQs + SQL + PYTHON
+ CLIENT ASSESSMENT PILOT — STEP 32: SEQUENTIAL 20 MCQs + SQL + DATA ANALYSIS
  20 intermediate MCQs | SQL task | Python task | 100 marks | 20-minute test
  The answer key is NOT present in this public file.
 ****************************************************/
@@ -56,47 +56,9 @@ const QUESTIONS = [
     }
   },
 
-  // POWER BI — 4 questions
-  {
-    id: "Q5", topic: "Power BI", text: "A report needs a Total Sales value that changes when users select a region or product category in slicers. Which DAX expression should be created as a measure?",
-    options: {
-      A: "Total Sales = COUNTROWS(Sales)",
-      B: "Total Sales = SUM(Sales[NetAmount])",
-      C: "Total Sales = MAX(Sales[NetAmount])",
-      D: "Total Sales = DISTINCTCOUNT(Sales[NetAmount])"
-    }
-  },
-  {
-    id: "Q6", topic: "Power BI", text: "A Total Sales measure already exists. The analyst needs a second measure that shows sales only for the Furniture category while retaining other report filters. Which DAX pattern is appropriate?",
-    options: {
-      A: "SUMX(Furniture, [Total Sales])",
-      B: "FILTER([Total Sales], Product[Category])",
-      C: 'CALCULATE([Total Sales], Product[Category] = "Furniture")',
-      D: "RELATED([Total Sales])"
-    }
-  },
-  {
-    id: "Q7", topic: "Power BI", text: "A Sales table contains many rows for each product, while the Product table contains one row per ProductID. Which relationship is normally appropriate in a star schema?",
-    options: {
-      A: "Many-to-many from Product to Sales",
-      B: "One-to-one from Product to Sales",
-      C: "Many-to-one from Product to Sales with bidirectional filtering always enabled",
-      D: "One-to-many from Product[ProductID] to Sales[ProductID]"
-    }
-  },
-  {
-    id: "Q8", topic: "Power BI", text: "A calculated total must respond dynamically to slicers and visual filters. Which statement best explains why a measure is preferred over a calculated column for this requirement?",
-    options: {
-      A: "A measure is evaluated in the current filter context when the visual is queried",
-      B: "A measure stores a separate result permanently in every table row",
-      C: "A calculated column always refreshes when a slicer changes",
-      D: "Measures can only contain text values"
-    }
-  },
-
   // POWER QUERY — 4 questions
   {
-    id: "Q9", topic: "Power Query", text: "A folder contains one Excel file for each month, and every file has the same column structure. The analyst wants one refreshable table containing all months. Which Power Query approach is most appropriate?",
+    id: "Q5", topic: "Power Query", text: "A folder contains one Excel file for each month, and every file has the same column structure. The analyst wants one refreshable table containing all months. Which Power Query approach is most appropriate?",
     options: {
       A: "Import each file as a separate manual table and copy rows",
       B: "Get Data → From Folder, then Combine and Transform",
@@ -105,7 +67,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q10", topic: "Power Query", text: "A CSV import contains three report-title rows before the actual column headings. Which sequence should the analyst use to prepare the table correctly?",
+    id: "Q6", topic: "Power Query", text: "A CSV import contains three report-title rows before the actual column headings. Which sequence should the analyst use to prepare the table correctly?",
     options: {
       A: "Remove Columns, then Group By",
       B: "Split Column, then Merge Queries",
@@ -114,7 +76,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q11", topic: "Power Query", text: "A monthly report has separate columns for Jan, Feb, Mar and Apr. The analyst wants a tidy table with one Month column and one Sales column for easier analysis. Which transformation should be used?",
+    id: "Q7", topic: "Power Query", text: "A monthly report has separate columns for Jan, Feb, Mar and Apr. The analyst wants a tidy table with one Month column and one Sales column for easier analysis. Which transformation should be used?",
     options: {
       A: "Transpose only",
       B: "Group By",
@@ -123,12 +85,50 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q12", topic: "Power Query", text: "A date column contains values such as 31/12/2025, but Power Query interprets them incorrectly because the computer uses a different regional format. What is the best fix?",
+    id: "Q8", topic: "Power Query", text: "A date column contains values such as 31/12/2025, but Power Query interprets them incorrectly because the computer uses a different regional format. What is the best fix?",
     options: {
       A: "Change Type → Using Locale and select the correct regional format",
       B: "Remove all date values",
       C: "Convert the date to a whole number",
       D: "Sort the column descending"
+    }
+  },
+
+  // POWER BI — 4 questions
+  {
+    id: "Q9", topic: "Power BI", text: "A report needs a Total Sales value that changes when users select a region or product category in slicers. Which DAX expression should be created as a measure?",
+    options: {
+      A: "Total Sales = COUNTROWS(Sales)",
+      B: "Total Sales = SUM(Sales[NetAmount])",
+      C: "Total Sales = MAX(Sales[NetAmount])",
+      D: "Total Sales = DISTINCTCOUNT(Sales[NetAmount])"
+    }
+  },
+  {
+    id: "Q10", topic: "Power BI", text: "A Total Sales measure already exists. The analyst needs a second measure that shows sales only for the Furniture category while retaining other report filters. Which DAX pattern is appropriate?",
+    options: {
+      A: "SUMX(Furniture, [Total Sales])",
+      B: "FILTER([Total Sales], Product[Category])",
+      C: 'CALCULATE([Total Sales], Product[Category] = "Furniture")',
+      D: "RELATED([Total Sales])"
+    }
+  },
+  {
+    id: "Q11", topic: "Power BI", text: "A Sales table contains many rows for each product, while the Product table contains one row per ProductID. Which relationship is normally appropriate in a star schema?",
+    options: {
+      A: "Many-to-many from Product to Sales",
+      B: "One-to-one from Product to Sales",
+      C: "Many-to-one from Product to Sales with bidirectional filtering always enabled",
+      D: "One-to-many from Product[ProductID] to Sales[ProductID]"
+    }
+  },
+  {
+    id: "Q12", topic: "Power BI", text: "A calculated total must respond dynamically to slicers and visual filters. Which statement best explains why a measure is preferred over a calculated column for this requirement?",
+    options: {
+      A: "A measure is evaluated in the current filter context when the visual is queried",
+      B: "A measure stores a separate result permanently in every table row",
+      C: "A calculated column always refreshes when a slicer changes",
+      D: "Measures can only contain text values"
     }
   },
 
@@ -227,13 +227,13 @@ let pendingRequest = null;
 let timerInterval = null;
 let sessionState = null;
 let answers = createEmptyAnswers();
-let currentQuestionIndex = 0;
 let answerVersion = 0;
 let savedVersion = 0;
 let savePumpPromise = null;
 let isSubmitting = false;
 let isCompleted = false;
 let saveStatusNode = null;
+let mcqAnsweredCountNode = null;
 let backendQueue = Promise.resolve();
 let cameraPanelNode = null;
 let cameraConsentInput = null;
@@ -417,7 +417,7 @@ function showActiveSession(data, restored) {
   welcomeMessage.textContent = "Welcome, " + sessionState.candidateName;
   sessionMessage.textContent = (restored ? "Your previous session has been restored." : "Your assessment has started.") + " Session ID: " + sessionState.sessionId;
 
-  renderCurrentQuestion();
+  renderMcqSection();
   if (cameraPanelNode && cameraPanelNode.parentElement !== assessmentSection) {
     assessmentSection.insertBefore(cameraPanelNode, assessmentArea);
   }
@@ -428,164 +428,129 @@ function showActiveSession(data, restored) {
   startCameraMonitoring(data, restored).catch(error => setCameraStatus("Camera monitoring issue: " + error.message, "warning"));
 }
 
-function renderCurrentQuestion() {
+function updateMcqAnsweredStatus() {
+  if (!mcqAnsweredCountNode) return;
+  const answered = QUESTIONS.filter(q => Boolean(answers[q.id])).length;
+  mcqAnsweredCountNode.textContent = answered + " of " + QUESTIONS.length + " questions answered.";
+}
+
+function renderMcqSection() {
   if (!sessionState || isCompleted) return;
   pythonAssessmentRendered = false;
   sqlAssessmentRendered = false;
-  const q = QUESTIONS[currentQuestionIndex];
   assessmentArea.replaceChildren();
 
-  const topRow = document.createElement("div");
-  topRow.className = "mcq-top-row";
-  const number = document.createElement("div");
-  number.className = "question-count";
-  number.textContent = "Question " + (currentQuestionIndex + 1) + " of " + QUESTIONS.length + " · 2 marks";
-  const topic = document.createElement("span");
-  topic.className = "topic-tag";
-  topic.textContent = q.topic;
-  topRow.append(number, topic);
+  const sectionHeader = document.createElement("div");
+  sectionHeader.className = "mcq-section-header";
+  const heading = document.createElement("h3");
+  heading.className = "question-text mcq-section-title";
+  heading.textContent = "Section 1 – Intermediate MCQ Assessment";
+  const marks = document.createElement("p");
+  marks.className = "mcq-section-marks";
+  marks.textContent = "20 questions · 2 marks each · Total: 40 marks";
+  const instruction = document.createElement("p");
+  instruction.className = "mcq-section-instruction";
+  instruction.textContent = "Answer all questions in sequence. All 20 questions are displayed together below. Your selected answers are saved automatically.";
+  mcqAnsweredCountNode = document.createElement("p");
+  mcqAnsweredCountNode.className = "mcq-answered-count";
+  mcqAnsweredCountNode.setAttribute("aria-live", "polite");
+  sectionHeader.append(heading, marks, instruction, mcqAnsweredCountNode);
+  assessmentArea.appendChild(sectionHeader);
 
-  const progress = document.createElement("div");
-  progress.className = "progress-track";
-  const progressFill = document.createElement("div");
-  progressFill.className = "progress-fill";
-  progressFill.style.width = ((currentQuestionIndex + 1) / QUESTIONS.length * 100) + "%";
-  progress.appendChild(progressFill);
+  const questionList = document.createElement("div");
+  questionList.className = "mcq-question-list";
 
-  const questionText = document.createElement("h3");
-  questionText.className = "question-text";
-  questionText.textContent = q.text;
+  QUESTIONS.forEach((q, index) => {
+    const card = document.createElement("section");
+    card.className = "mcq-question-card";
+    card.dataset.questionId = q.id;
 
-  const optionsWrap = document.createElement("div");
-  optionsWrap.className = "mcq-options";
-  Object.entries(q.options).forEach(([letter, labelText]) => {
-    const label = document.createElement("label");
-    label.className = "mcq-option";
-    const radio = document.createElement("input");
-    radio.type = "radio";
-    radio.name = "answer-" + q.id;
-    radio.value = letter;
-    radio.checked = answers[q.id] === letter;
-    radio.disabled = isSubmitting;
-    radio.addEventListener("change", () => {
-      answers[q.id] = letter;
-      answerVersion++;
-      renderCurrentQuestion();
-      updateSaveStatus("Saving your answer…");
-      flushAnswers().catch(error => updateSaveStatus(error.message, "error"));
+    const meta = document.createElement("div");
+    meta.className = "mcq-question-meta";
+    const number = document.createElement("span");
+    number.className = "mcq-question-number";
+    number.textContent = "Question " + (index + 1) + " · 2 marks";
+    const topic = document.createElement("span");
+    topic.className = "topic-tag";
+    topic.textContent = q.topic;
+    meta.append(number, topic);
+
+    const prompt = document.createElement("h4");
+    prompt.className = "mcq-question-prompt";
+    prompt.textContent = q.text;
+
+    const optionsWrap = document.createElement("div");
+    optionsWrap.className = "mcq-options mcq-options-list";
+    Object.entries(q.options).forEach(([letter, labelText]) => {
+      const label = document.createElement("label");
+      label.className = "mcq-option";
+      if (answers[q.id] === letter) label.classList.add("selected");
+
+      const radio = document.createElement("input");
+      radio.type = "radio";
+      radio.name = "answer-" + q.id;
+      radio.value = letter;
+      radio.checked = answers[q.id] === letter;
+      radio.disabled = isSubmitting;
+      radio.addEventListener("change", () => {
+        answers[q.id] = letter;
+        answerVersion++;
+        optionsWrap.querySelectorAll(".mcq-option").forEach(option => option.classList.remove("selected"));
+        label.classList.add("selected");
+        updateMcqAnsweredStatus();
+        updateSaveStatus("Saving your answer…");
+        flushAnswers().catch(error => updateSaveStatus(error.message, "error"));
+      });
+
+      const letterNode = document.createElement("span");
+      letterNode.className = "option-letter";
+      letterNode.textContent = letter;
+      const textNode = document.createElement("span");
+      textNode.className = "option-text";
+      textNode.textContent = labelText;
+      label.append(radio, letterNode, textNode);
+      optionsWrap.appendChild(label);
     });
-    const letterNode = document.createElement("span");
-    letterNode.className = "option-letter";
-    letterNode.textContent = letter;
-    const textNode = document.createElement("span");
-    textNode.className = "option-text";
-    textNode.textContent = labelText;
-    label.append(radio, letterNode, textNode);
-    if (answers[q.id] === letter) label.classList.add("selected");
-    optionsWrap.appendChild(label);
-  });
 
-  const nav = document.createElement("div");
-  nav.className = "question-nav";
-  const previous = document.createElement("button");
-  previous.type = "button";
-  previous.className = "secondary-button";
-  previous.textContent = "Previous";
-  previous.disabled = currentQuestionIndex === 0 || isSubmitting;
-  previous.addEventListener("click", () => {
-    currentQuestionIndex--;
-    renderCurrentQuestion();
+    card.append(meta, prompt, optionsWrap);
+    questionList.appendChild(card);
   });
-
-  const next = document.createElement("button");
-  next.type = "button";
-  next.className = "primary-button";
-  next.textContent = currentQuestionIndex === QUESTIONS.length - 1 ? "Review answers" : "Next question";
-  next.disabled = isSubmitting;
-  next.addEventListener("click", () => {
-    if (currentQuestionIndex < QUESTIONS.length - 1) {
-      currentQuestionIndex++;
-      renderCurrentQuestion();
-    } else {
-      showReviewSummary();
-    }
-  });
-
-  const submit = document.createElement("button");
-  submit.type = "button";
-  submit.className = "submit-button";
-  submit.textContent = "Review answers";
-  submit.disabled = isSubmitting;
-  submit.addEventListener("click", () => showReviewSummary());
+  assessmentArea.appendChild(questionList);
 
   const saveStatus = document.createElement("p");
   saveStatus.id = "answerSaveStatus";
-  saveStatus.className = "save-status";
-  saveStatusNode = saveStatus;
-
-  nav.append(previous, next);
-  assessmentArea.append(topRow, progress, questionText, optionsWrap, saveStatus, nav, submit);
-  updateSaveStatus("All answers saved", "success");
-}
-
-function showReviewSummary() {
-  pythonAssessmentRendered = false;
-  sqlAssessmentRendered = false;
-  const answered = QUESTIONS.filter(q => Boolean(answers[q.id])).length;
-  const unanswered = QUESTIONS.length - answered;
-  assessmentArea.replaceChildren();
-
-  const heading = document.createElement("h3");
-  heading.className = "question-text";
-  heading.textContent = "Review your answers";
-  const intro = document.createElement("p");
-  intro.className = "review-intro";
-  intro.textContent = unanswered
-    ? answered + " of " + QUESTIONS.length + " answered. " + unanswered + " question(s) are unanswered. You can edit them before submitting."
-    : "All " + QUESTIONS.length + " questions have an answer. Review them before submitting. MCQ total: 40 marks.";
-  assessmentArea.append(heading, intro);
-
-  QUESTIONS.forEach((q, index) => {
-    const row = document.createElement("div");
-    row.className = "review-row";
-    const label = document.createElement("span");
-    label.textContent = "Q" + (index + 1) + " · " + q.topic + " · " + (answers[q.id] ? "Answer " + answers[q.id] : "Not answered");
-    const edit = document.createElement("button");
-    edit.type = "button";
-    edit.className = "secondary-button review-edit-button";
-    edit.textContent = "Edit";
-    edit.addEventListener("click", () => {
-      currentQuestionIndex = index;
-      renderCurrentQuestion();
-    });
-    row.append(label, edit);
-    assessmentArea.appendChild(row);
-  });
-
-  const saveStatus = document.createElement("p");
-  saveStatus.className = "save-status";
+  saveStatus.className = "save-status mcq-save-status";
   saveStatusNode = saveStatus;
   assessmentArea.appendChild(saveStatus);
 
   const actions = document.createElement("div");
-  actions.className = "review-actions";
-  const back = document.createElement("button");
-  back.type = "button";
-  back.className = "secondary-button";
-  back.textContent = "Back to questions";
-  back.addEventListener("click", () => {
-    currentQuestionIndex = 0;
-    renderCurrentQuestion();
-  });
+  actions.className = "review-actions mcq-section-actions";
   const continueButton = document.createElement("button");
   continueButton.type = "button";
   continueButton.className = "submit-button";
-  continueButton.textContent = "Continue to SQL assessment";
+  continueButton.textContent = "Continue to Section 2 – SQL";
   continueButton.disabled = isSubmitting;
-  continueButton.addEventListener("click", () => renderSqlSection());
-  actions.append(back, continueButton);
+  continueButton.addEventListener("click", async () => {
+    try {
+      continueButton.disabled = true;
+      const saved = await flushAnswers();
+      if (saved === false || isCompleted) return;
+      const unanswered = QUESTIONS.filter(q => !answers[q.id]).length;
+      if (unanswered > 0 && !window.confirm("You have " + unanswered + " unanswered question(s). Continue to Section 2 – SQL? You can return to Section 1 using the Back button in the SQL section.")) {
+        continueButton.disabled = false;
+        return;
+      }
+      renderSqlSection();
+    } catch (error) {
+      updateSaveStatus("Could not save your MCQ answers. Please retry. " + error.message, "error");
+      continueButton.disabled = false;
+    }
+  });
+  actions.appendChild(continueButton);
   assessmentArea.appendChild(actions);
-  updateSaveStatus("Answers are saved automatically when you select an option.", "success");
+
+  updateMcqAnsweredStatus();
+  updateSaveStatus("Your answers are saved automatically when you select an option.", "success");
 }
 
 function setSqlStatus(message, kind = "normal") {
@@ -706,12 +671,12 @@ function renderSqlSection() {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "secondary-button";
-  back.textContent = "Back to MCQ review";
+  back.textContent = "Back to Section 1 – MCQs";
   back.disabled = isSubmitting;
   back.addEventListener("click", async () => {
     try {
       await flushSqlSubmission();
-      showReviewSummary();
+      renderMcqSection();
     } catch (error) {
       setSqlStatus("SQL work could not be saved. Please try again. " + error.message, "error");
     }
@@ -986,7 +951,7 @@ function renderPythonSection() {
 
   const heading = document.createElement("h3");
   heading.className = "question-text";
-  heading.textContent = "Section 3 – Python Pandas Coding Task (Function-2)";
+  heading.textContent = "Section 3 – Data Analysis (Python / Pandas)";
   const intro = document.createElement("p");
   intro.textContent = "Total: 30 marks (15 marks for a completely correct Total_Sales column and 15 marks for a completely correct Running_Total column). Calculate both values for every record, preserve the original dataset order (ascending ID), and submit one row per input record.";
   const instructions = document.createElement("ol");
