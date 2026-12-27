@@ -422,7 +422,6 @@ footer { text-align: center; color: #64748b; font-size: 13px; padding: 35px 10px
 .sql-marks { margin: -10px 0 16px; color: #1d4ed8; font-size: 14px; font-weight: 700; }
 .sql-question-text { margin: 0 0 12px; line-height: 1.65; color: #334155; }
 .sql-note { margin: 10px 0 12px; padding: 10px 12px; border-left: 3px solid #64748b; background: #f8fafc; color: #475569; font-size: 13px; line-height: 1.5; }
-.sql-playground-link { display: inline-block; margin: 4px 0 18px; color: #1d4ed8; font-weight: 700; }
 .sql-subheading { margin: 15px 0 8px; color: #173b70; font-size: 15px; }
 .sql-column-list { padding: 10px 12px; border: 1px solid #e2e8f0; border-radius: 7px; background: #f8fafc; font-family: Consolas, monospace; font-size: 12px; line-height: 1.6; overflow-wrap: anywhere; }
 .sql-sample-table-wrap { max-width: 100%; overflow-x: auto; border: 1px solid #cbd5e1; border-radius: 8px; margin: 8px 0 12px; }
@@ -526,9 +525,6 @@ footer { text-align: center; color: #64748b; font-size: 13px; padding: 35px 10px
 }
 
 /* Fallback-only MySQL setup instructions; collapsed during normal assessment use. */
-.sql-fallback-help { margin: 8px 0 14px; padding: 10px 12px; border: 1px solid #dbe3ee; border-radius: 10px; background: #f8fafc; }
-.sql-fallback-help summary { cursor: pointer; color: #475569; font-size: 13px; font-weight: 600; }
-.sql-setup-download { display: inline-block; margin: 2px 0 8px; color: #1d4ed8; font-weight: 600; text-decoration: underline; }
 
 
 /* Student-friendly database schema reference */
