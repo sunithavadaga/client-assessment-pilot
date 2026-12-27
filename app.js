@@ -1,6 +1,6 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 26 PYTHON SOURCE + CSV FILE STORAGE
- 10 sample MCQs | 20-minute test | autosave | grading
+ CLIENT ASSESSMENT PILOT — STEP 29 SQL + PYTHON SUBMISSIONS
+ 10 MCQs | beginner SQL | Python task | 20-minute test
  The answer key is NOT present in this public file.
 ****************************************************/
 
@@ -162,6 +162,15 @@ let pythonRunSavePromise = null;
 let pythonEditorReady = false;
 let pythonInitialCode = "";
 let pythonAssessmentRendered = false;
+let sqlQueryInput = null;
+let sqlOutputInput = null;
+let sqlStatusNode = null;
+let sqlDraftQuery = "";
+let sqlDraftOutput = "";
+let sqlLastSavedQuery = null;
+let sqlLastSavedOutput = null;
+let sqlSavePromise = null;
+let sqlAssessmentRendered = false;
 
 function createEmptyAnswers() {
   const result = {};
@@ -277,6 +286,11 @@ function applyServerAnswers(serverAnswers) {
 }
 
 function showActiveSession(data, restored) {
+  sqlDraftQuery = data.sqlState && typeof data.sqlState.sqlQuery === "string" ? data.sqlState.sqlQuery : "";
+  sqlDraftOutput = data.sqlState && typeof data.sqlState.sqlOutput === "string" ? data.sqlState.sqlOutput : "";
+  sqlLastSavedQuery = sqlDraftQuery;
+  sqlLastSavedOutput = sqlDraftOutput;
+  sqlAssessmentRendered = false;
   pythonInitialCode = data.pythonState && typeof data.pythonState.pythonCode === "string"
     ? data.pythonState.pythonCode : buildPythonStarterCode();
   pythonLatestCode = pythonInitialCode;
@@ -317,6 +331,8 @@ function showActiveSession(data, restored) {
 
 function renderCurrentQuestion() {
   if (!sessionState || isCompleted) return;
+  pythonAssessmentRendered = false;
+  sqlAssessmentRendered = false;
   const q = QUESTIONS[currentQuestionIndex];
   assessmentArea.replaceChildren();
 
@@ -414,6 +430,8 @@ function renderCurrentQuestion() {
 }
 
 function showReviewSummary() {
+  pythonAssessmentRendered = false;
+  sqlAssessmentRendered = false;
   const answered = QUESTIONS.filter(q => Boolean(answers[q.id])).length;
   const unanswered = QUESTIONS.length - answered;
   assessmentArea.replaceChildren();
@@ -463,12 +481,218 @@ function showReviewSummary() {
   const continueButton = document.createElement("button");
   continueButton.type = "button";
   continueButton.className = "submit-button";
-  continueButton.textContent = "Continue to Python coding";
+  continueButton.textContent = "Continue to SQL assessment";
   continueButton.disabled = isSubmitting;
-  continueButton.addEventListener("click", () => renderPythonSection());
+  continueButton.addEventListener("click", () => renderSqlSection());
   actions.append(back, continueButton);
   assessmentArea.appendChild(actions);
   updateSaveStatus("Answers are saved automatically when you select an option.", "success");
+}
+
+function setSqlStatus(message, kind = "normal") {
+  if (!sqlStatusNode) return;
+  sqlStatusNode.textContent = message;
+  sqlStatusNode.style.color = kind === "error" ? "#b91c1c" : kind === "success" ? "#15803d" : "#64748b";
+}
+
+function renderSqlSection() {
+  if (!sessionState || isCompleted) return;
+  sqlAssessmentRendered = true;
+  pythonAssessmentRendered = false;
+  assessmentArea.replaceChildren();
+
+  const heading = document.createElement("h3");
+  heading.className = "question-text";
+  heading.textContent = "Section 2 – SQL Coding Task: Stock Investment Report";
+
+  const marks = document.createElement("p");
+  marks.className = "sql-marks";
+  marks.textContent = "Total: 30 marks | Beginner level | One SQL query";
+
+  const scenario = document.createElement("p");
+  scenario.className = "sql-question-text";
+  scenario.textContent = "A stock investment company wants to view the investments made by its customers. Using the existing Stock Market database, write one SQL query using the investors, portfolios, holdings, and companies tables to generate a Stock Investment Report showing the investor's name, portfolio name, stock ticker, company name, number of shares held, and average cost per share. Also calculate the total investment amount for each stock by multiplying the number of shares by the average cost per share and round the result to two decimal places. Display the report in ascending order of investor name and stock ticker.";
+
+  const note = document.createElement("p");
+  note.className = "sql-note";
+  note.textContent = "Use the built-in Stock Market database in the MySQL Playground. Do not create or insert the database tables.";
+
+  const playground = document.createElement("a");
+  playground.href = "https://compilebytes.com/tools/mysql";
+  playground.target = "_blank";
+  playground.rel = "noopener noreferrer";
+  playground.className = "sql-playground-link";
+  playground.textContent = "Open MySQL Playground";
+
+  const columnsTitle = document.createElement("h4");
+  columnsTitle.className = "sql-subheading";
+  columnsTitle.textContent = "Required output columns";
+
+  const columns = document.createElement("p");
+  columns.className = "sql-column-list";
+  columns.textContent = "investor_name, portfolio_name, ticker, company_name, shares_held, avg_cost_basis, total_investment";
+
+  const sampleTitle = document.createElement("h4");
+  sampleTitle.className = "sql-subheading";
+  sampleTitle.textContent = "Sample expected output (4 sample records only)";
+
+  const sampleWrap = document.createElement("div");
+  sampleWrap.className = "sql-sample-table-wrap";
+  const sampleTable = document.createElement("table");
+  sampleTable.className = "sql-sample-table";
+  const sampleHeaders = ["investor_name", "portfolio_name", "ticker", "company_name", "shares_held", "avg_cost_basis", "total_investment"];
+  const sampleRows = [
+    ["Alice Trader", "Alice Growth Portfolio", "AAPL", "Apple Inc.", "15", "210.50", "3157.50"],
+    ["Alice Trader", "Alice Growth Portfolio", "MSFT", "Microsoft Corp.", "8", "400.20", "3201.60"],
+    ["Alice Trader", "Alice Growth Portfolio", "NVDA", "NVIDIA Corp.", "20", "125.80", "2516.00"],
+    ["Bob Warren", "Bob Value Picks", "AAPL", "Apple Inc.", "50", "185.40", "9270.00"]
+  ];
+  const thead = document.createElement("thead");
+  const headerRow = document.createElement("tr");
+  sampleHeaders.forEach(value => {
+    const th = document.createElement("th");
+    th.textContent = value;
+    headerRow.appendChild(th);
+  });
+  thead.appendChild(headerRow);
+  const tbody = document.createElement("tbody");
+  sampleRows.forEach(row => {
+    const tr = document.createElement("tr");
+    row.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+  sampleTable.append(thead, tbody);
+  sampleWrap.appendChild(sampleTable);
+
+  const sampleInstruction = document.createElement("p");
+  sampleInstruction.className = "sql-note";
+  sampleInstruction.textContent = "The table above shows only four sample records. Your query must return all matching stock holdings from the database. When copying results, include the column headings and all records, but do not include execution messages.";
+
+  const queryLabel = document.createElement("label");
+  queryLabel.className = "sql-input-label";
+  queryLabel.setAttribute("for", "stockSqlQuery");
+  queryLabel.textContent = "Paste your SQL query";
+  sqlQueryInput = document.createElement("textarea");
+  sqlQueryInput.id = "stockSqlQuery";
+  sqlQueryInput.className = "sql-textarea";
+  sqlQueryInput.rows = 8;
+  sqlQueryInput.placeholder = "Paste the SELECT query you executed in the MySQL Playground.";
+  sqlQueryInput.value = sqlDraftQuery;
+  sqlQueryInput.addEventListener("input", () => { sqlDraftQuery = sqlQueryInput.value; });
+
+  const outputLabel = document.createElement("label");
+  outputLabel.className = "sql-input-label";
+  outputLabel.setAttribute("for", "stockSqlOutput");
+  outputLabel.textContent = "Paste the complete query output (include column headings)";
+  sqlOutputInput = document.createElement("textarea");
+  sqlOutputInput.id = "stockSqlOutput";
+  sqlOutputInput.className = "sql-textarea sql-output-textarea";
+  sqlOutputInput.rows = 10;
+  sqlOutputInput.placeholder = "Copy the complete result grid from the MySQL Playground and paste it here. Include all 9 records and the column headings.";
+  sqlOutputInput.value = sqlDraftOutput;
+  sqlOutputInput.addEventListener("input", () => { sqlDraftOutput = sqlOutputInput.value; });
+
+  const status = document.createElement("p");
+  status.className = "save-status";
+  status.setAttribute("role", "status");
+  sqlStatusNode = status;
+  status.textContent = sqlLastSavedQuery !== null ? "Previously saved SQL work restored." : "Paste your query and its complete output, then save.";
+
+  const buttons = document.createElement("div");
+  buttons.className = "review-actions sql-actions";
+  const back = document.createElement("button");
+  back.type = "button";
+  back.className = "secondary-button";
+  back.textContent = "Back to MCQ review";
+  back.disabled = isSubmitting;
+  back.addEventListener("click", async () => {
+    try {
+      await flushSqlSubmission();
+      showReviewSummary();
+    } catch (error) {
+      setSqlStatus("SQL work could not be saved. Please try again. " + error.message, "error");
+    }
+  });
+
+  const save = document.createElement("button");
+  save.type = "button";
+  save.className = "secondary-button";
+  save.textContent = "Save SQL Answer";
+  save.disabled = isSubmitting;
+  save.addEventListener("click", async () => {
+    try {
+      save.disabled = true;
+      const result = await saveSqlSubmissionNow();
+      setSqlStatus(result.message || "SQL query and output saved successfully.", "success");
+    } catch (error) {
+      setSqlStatus("SQL save failed: " + error.message, "error");
+    } finally {
+      save.disabled = isSubmitting;
+    }
+  });
+
+  const next = document.createElement("button");
+  next.type = "button";
+  next.className = "submit-button";
+  next.textContent = "Continue to Python coding";
+  next.disabled = isSubmitting;
+  next.addEventListener("click", async () => {
+    try {
+      next.disabled = true;
+      await flushSqlSubmission();
+      renderPythonSection();
+    } catch (error) {
+      setSqlStatus("SQL work could not be saved. Please try again. " + error.message, "error");
+    } finally {
+      next.disabled = isSubmitting;
+    }
+  });
+  buttons.append(back, save, next);
+
+  assessmentArea.append(heading, marks, scenario, note, playground, columnsTitle, columns,
+    sampleTitle, sampleWrap, sampleInstruction, queryLabel, sqlQueryInput,
+    outputLabel, sqlOutputInput, status, buttons);
+}
+
+async function saveSqlSubmissionNow() {
+  if (!sessionState || isCompleted) return { ok: false, message: "Assessment session is not active." };
+  if (sqlSavePromise) return sqlSavePromise;
+  sqlDraftQuery = sqlQueryInput ? sqlQueryInput.value : sqlDraftQuery;
+  sqlDraftOutput = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
+  const query = sqlDraftQuery;
+  const output = sqlDraftOutput;
+  sqlSavePromise = callBackend({
+    action: "saveSqlSubmission",
+    candidateId: sessionState.candidateId,
+    sessionToken: sessionState.sessionToken,
+    sqlQuery: query,
+    sqlOutput: output
+  }).then(result => {
+    if (!result.ok) {
+      if (result.completed || result.code === "TIME_EXPIRED" || result.code === "ALREADY_SUBMITTED") showCompleted(result);
+      throw new Error(result.message || "SQL submission could not be saved.");
+    }
+    sqlLastSavedQuery = query;
+    sqlLastSavedOutput = output;
+    return result;
+  }).finally(() => { sqlSavePromise = null; });
+  return sqlSavePromise;
+}
+
+async function flushSqlSubmission() {
+  const query = sqlQueryInput ? sqlQueryInput.value : sqlDraftQuery;
+  const output = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
+  sqlDraftQuery = query;
+  sqlDraftOutput = output;
+  if (query === sqlLastSavedQuery && output === sqlLastSavedOutput) return true;
+  if (!query.trim() && !output.trim() && sqlLastSavedQuery === null) return true;
+  const result = await saveSqlSubmissionNow();
+  if (result.ok === false) return false;
+  return true;
 }
 
 function setPythonStatus(message, kind = "normal") {
@@ -657,12 +881,13 @@ function handleOneCompilerMessage(data) {
 
 function renderPythonSection() {
   if (!sessionState || isCompleted) return;
+  sqlAssessmentRendered = false;
   pythonAssessmentRendered = true;
   assessmentArea.replaceChildren();
 
   const heading = document.createElement("h3");
   heading.className = "question-text";
-  heading.textContent = "Section 2 – Python Pandas Coding Task (Function-2)";
+  heading.textContent = "Section 3 – Python Pandas Coding Task (Function-2)";
   const intro = document.createElement("p");
   intro.textContent = "Total: 30 marks (15 marks for a completely correct Total_Sales column and 15 marks for a completely correct Running_Total column). Calculate both values for every record, preserve the original dataset order (ascending ID), and submit one row per input record.";
   const instructions = document.createElement("ol");
@@ -705,14 +930,14 @@ function renderPythonSection() {
   const back = document.createElement("button");
   back.type = "button";
   back.className = "secondary-button";
-  back.textContent = "Back to MCQs";
+  back.textContent = "Back to SQL section";
   back.disabled = isSubmitting;
   back.addEventListener("click", async () => {
     try {
       const saved = await flushPythonDraft();
       if (saved === false || isCompleted) return;
       pythonEditorFrame = null;
-      renderCurrentQuestion();
+      renderSqlSection();
     } catch (error) {
       setPythonStatus("Could not save your latest code. Please stay on this section and retry. " + error.message, "error");
     }
@@ -795,12 +1020,16 @@ async function submitAssessment(automatic) {
   if (pythonAssessmentRendered) {
     setPythonStatus(submittingText);
     if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "none";
+  } else if (sqlAssessmentRendered) {
+    setSqlStatus(submittingText);
   } else {
     updateSaveStatus(submittingText);
   }
   try {
     const saved = await flushAnswers();
     if (saved === false || isCompleted) return;
+    const sqlSaved = await flushSqlSubmission();
+    if (sqlSaved === false || isCompleted) return;
     const pythonSaved = await flushPythonDraft();
     if (pythonSaved === false || isCompleted) return;
 
@@ -818,6 +1047,8 @@ async function submitAssessment(automatic) {
     if (pythonAssessmentRendered) {
       setPythonStatus(message, "error");
       if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
+    } else if (sqlAssessmentRendered) {
+      setSqlStatus(message, "error");
     } else {
       updateSaveStatus(message, "error");
     }
@@ -849,20 +1080,25 @@ function showCompleted(result) {
   const score = document.createElement("p");
   score.className = "final-score";
   score.textContent = "MCQ score: " + (Number(result.score || 0)) + " / 10";
+  const sqlScore = document.createElement("p");
+  sqlScore.className = "final-score";
+  sqlScore.textContent = "SQL score: " + Number(result.sqlScore || 0) + " / 30";
+  const sqlFeedback = document.createElement("p");
+  sqlFeedback.textContent = result.sqlFeedback || (result.sqlStatus === "NOT_ATTEMPTED" ? "SQL task was not attempted." : "SQL evaluation status: " + (result.sqlStatus || "PENDING"));
   const pythonScore = document.createElement("p");
   pythonScore.className = "final-score";
   pythonScore.textContent = "Python score: " + Number(result.pythonScore || 0) + " / 30";
   const totalScore = document.createElement("p");
   totalScore.className = "final-score";
   const combinedScore = result.totalScore == null
-    ? Number(result.score || 0) + Number(result.pythonScore || 0)
+    ? Number(result.score || 0) + Number(result.sqlScore || 0) + Number(result.pythonScore || 0)
     : Number(result.totalScore || 0);
-  totalScore.textContent = "Total score: " + combinedScore + " / 40";
+  totalScore.textContent = "Total score: " + combinedScore + " / 70";
   const pythonFeedback = document.createElement("p");
   pythonFeedback.textContent = result.pythonFeedback || (result.pythonStatus === "NOT_RUN" ? "Python task was not run before submission." : "Python evaluation status: " + (result.pythonStatus || "PENDING"));
   const note = document.createElement("p");
   note.textContent = "Your responses have been recorded. You cannot start another attempt with this candidate ID.";
-  card.append(title, score, pythonScore, totalScore, pythonFeedback, note);
+  card.append(title, score, sqlScore, sqlFeedback, pythonScore, totalScore, pythonFeedback, note);
   assessmentArea.appendChild(card);
 }
 
