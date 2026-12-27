@@ -23,9 +23,8 @@ const FACE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_det
 const MEDIAPIPE_BUNDLE_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/vision_bundle.mjs`;
 
 const QUESTIONS = [
-  // EXCEL — 4 questions
   {
-    id: "Q1", topic: "Excel", text: "A sales analyst needs total revenue for the East region during January 2026. Region is in column B, OrderDate in column A and Revenue in column D. Which formula correctly applies all three conditions?",
+    id: "Q1", text: "A sales analyst needs total revenue for the East region during January 2026. Region is in column B, OrderDate in column A and Revenue in column D. Which formula correctly applies all three conditions?",
     options: {
       A: '=SUMIF(B2:B500,"East",D2:D500)',
       B: '=SUMIFS(D2:D500,B2:B500,"East",A2:A500,">="&DATE(2026,1,1),A2:A500,"<"&DATE(2026,2,1))',
@@ -34,7 +33,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q2", topic: "Excel", text: "An analyst uses a PivotTable to report the number of unique customers, but several customers have multiple transactions. Which PivotTable capability should be used?",
+    id: "Q2", text: "An analyst uses a PivotTable to report the number of unique customers, but several customers have multiple transactions. Which PivotTable capability should be used?",
     options: {
       A: "Count the CustomerID field in a normal PivotTable",
       B: "Add CustomerID to the Rows area",
@@ -43,7 +42,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q3", topic: "Excel", text: "A worksheet is filtered to show only active transactions. The analyst wants a total that updates to include visible filtered rows and exclude manually hidden rows. Which function is most suitable?",
+    id: "Q3", text: "A worksheet is filtered to show only active transactions. The analyst wants a total that updates to include visible filtered rows and exclude manually hidden rows. Which function is most suitable?",
     options: {
       A: "SUM",
       B: "COUNT",
@@ -52,7 +51,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q4", topic: "Excel", text: "A lookup formula sometimes returns #N/A when a product code is missing. The report should display the text Not Found instead. Which formula is the best choice?",
+    id: "Q4", text: "A lookup formula sometimes returns #N/A when a product code is missing. The report should display the text Not Found instead. Which formula is the best choice?",
     options: {
       A: '=IFERROR(XLOOKUP(G2,A2:A100,C2:C100),"Not Found")',
       B: '=SUM(G2,A2:A100)',
@@ -61,9 +60,8 @@ const QUESTIONS = [
     }
   },
 
-  // POWER QUERY — 4 questions
   {
-    id: "Q5", topic: "Power Query", text: "A folder contains one Excel file for each month, and every file has the same column structure. The analyst wants one refreshable table containing all months. Which Power Query approach is most appropriate?",
+    id: "Q5", text: "A folder contains one Excel file for each month, and every file has the same column structure. The analyst wants one refreshable table containing all months. Which Power Query approach is most appropriate?",
     options: {
       A: "Import each file as a separate manual table and copy rows",
       B: "Get Data → From Folder, then Combine and Transform",
@@ -72,7 +70,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q6", topic: "Power Query", text: "A CSV import contains three report-title rows before the actual column headings. Which sequence should the analyst use to prepare the table correctly?",
+    id: "Q6", text: "A CSV import contains three report-title rows before the actual column headings. Which sequence should the analyst use to prepare the table correctly?",
     options: {
       A: "Remove Columns, then Group By",
       B: "Split Column, then Merge Queries",
@@ -81,7 +79,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q7", topic: "Power Query", text: "A monthly report has separate columns for Jan, Feb, Mar and Apr. The analyst wants a tidy table with one Month column and one Sales column for easier analysis. Which transformation should be used?",
+    id: "Q7", text: "A monthly report has separate columns for Jan, Feb, Mar and Apr. The analyst wants a tidy table with one Month column and one Sales column for easier analysis. Which transformation should be used?",
     options: {
       A: "Transpose only",
       B: "Group By",
@@ -90,7 +88,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q8", topic: "Power Query", text: "A date column contains values such as 31/12/2025, but Power Query interprets them incorrectly because the computer uses a different regional format. What is the best fix?",
+    id: "Q8", text: "A date column contains values such as 31/12/2025, but Power Query interprets them incorrectly because the computer uses a different regional format. What is the best fix?",
     options: {
       A: "Change Type → Using Locale and select the correct regional format",
       B: "Remove all date values",
@@ -99,9 +97,8 @@ const QUESTIONS = [
     }
   },
 
-  // POWER BI — 4 questions
   {
-    id: "Q9", topic: "Power BI", text: "A report needs a Total Sales value that changes when users select a region or product category in slicers. Which DAX expression should be created as a measure?",
+    id: "Q9", text: "A report needs a Total Sales value that changes when users select a region or product category in slicers. Which DAX expression should be created as a measure?",
     options: {
       A: "Total Sales = COUNTROWS(Sales)",
       B: "Total Sales = SUM(Sales[NetAmount])",
@@ -110,7 +107,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q10", topic: "Power BI", text: "A Total Sales measure already exists. The analyst needs a second measure that shows sales only for the Furniture category while retaining other report filters. Which DAX pattern is appropriate?",
+    id: "Q10", text: "A Total Sales measure already exists. The analyst needs a second measure that shows sales only for the Furniture category while retaining other report filters. Which DAX pattern is appropriate?",
     options: {
       A: "SUMX(Furniture, [Total Sales])",
       B: "FILTER([Total Sales], Product[Category])",
@@ -119,7 +116,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q11", topic: "Power BI", text: "A Sales table contains many rows for each product, while the Product table contains one row per ProductID. Which relationship is normally appropriate in a star schema?",
+    id: "Q11", text: "A Sales table contains many rows for each product, while the Product table contains one row per ProductID. Which relationship is normally appropriate in a star schema?",
     options: {
       A: "Many-to-many from Product to Sales",
       B: "One-to-one from Product to Sales",
@@ -128,7 +125,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q12", topic: "Power BI", text: "A calculated total must respond dynamically to slicers and visual filters. Which statement best explains why a measure is preferred over a calculated column for this requirement?",
+    id: "Q12", text: "A calculated total must respond dynamically to slicers and visual filters. Which statement best explains why a measure is preferred over a calculated column for this requirement?",
     options: {
       A: "A measure is evaluated in the current filter context when the visual is queried",
       B: "A measure stores a separate result permanently in every table row",
@@ -137,9 +134,8 @@ const QUESTIONS = [
     }
   },
 
-  // SQL — 4 questions
   {
-    id: "Q13", topic: "SQL", text: "An analyst groups orders by CustomerID and wants only customers whose total order value is greater than 50,000. Which clause filters the aggregated groups?",
+    id: "Q13", text: "An analyst groups orders by CustomerID and wants only customers whose total order value is greater than 50,000. Which clause filters the aggregated groups?",
     options: {
       A: "WHERE SUM(OrderValue) > 50000",
       B: "HAVING SUM(OrderValue) > 50000",
@@ -148,7 +144,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q14", topic: "SQL", text: "A report must list every customer, including customers who have not placed any orders. After a LEFT JOIN from Customers to Orders, which expression correctly counts only actual orders?",
+    id: "Q14", text: "A report must list every customer, including customers who have not placed any orders. After a LEFT JOIN from Customers to Orders, which expression correctly counts only actual orders?",
     options: {
       A: "COUNT(*)",
       B: "SUM(Customers.CustomerID)",
@@ -157,7 +153,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q15", topic: "SQL", text: "An orders table has multiple orders per customer. The analyst needs to identify the most recent order for each customer using a window function. Which expression is appropriate?",
+    id: "Q15", text: "An orders table has multiple orders per customer. The analyst needs to identify the most recent order for each customer using a window function. Which expression is appropriate?",
     options: {
       A: "ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY OrderDate DESC)",
       B: "COUNT(*) OVER (ORDER BY CustomerID)",
@@ -166,7 +162,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q16", topic: "SQL", text: "A query calculates total sales by region. Some regions have no matching sales rows after a LEFT JOIN, and the report should display 0 instead of NULL for the total. Which expression is suitable?",
+    id: "Q16", text: "A query calculates total sales by region. Some regions have no matching sales rows after a LEFT JOIN, and the report should display 0 instead of NULL for the total. Which expression is suitable?",
     options: {
       A: "NULLIF(SUM(SalesAmount), 0)",
       B: "COALESCE(SUM(SalesAmount), 0)",
@@ -175,9 +171,8 @@ const QUESTIONS = [
     }
   },
 
-  // PYTHON / PANDAS — 4 questions
   {
-    id: "Q17", topic: "Python / Pandas", text: "A DataFrame df contains Region and Sales columns. The analyst wants total sales for each region. Which Pandas expression is correct?",
+    id: "Q17", text: "A DataFrame df contains Region and Sales columns. The analyst wants total sales for each region. Which Pandas expression is correct?",
     options: {
       A: 'df["Region"].sum("Sales")',
       B: 'df.groupby("Sales")["Region"].count()',
@@ -186,7 +181,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q18", topic: "Python / Pandas", text: "An analyst wants to keep only rows where Sales is greater than 1,000 and display only Region and Sales. Which Pandas statement is correct?",
+    id: "Q18", text: "An analyst wants to keep only rows where Sales is greater than 1,000 and display only Region and Sales. Which Pandas statement is correct?",
     options: {
       A: 'df.loc[df["Sales"] > 1000, ["Region", "Sales"]]',
       B: 'df.groupby("Sales")["Region"]',
@@ -195,7 +190,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q19", topic: "Python / Pandas", text: "The Age column contains missing values. The analyst wants to replace missing ages with the median age because the data contains some unusually high ages. Which expression is appropriate?",
+    id: "Q19", text: "The Age column contains missing values. The analyst wants to replace missing ages with the median age because the data contains some unusually high ages. Which expression is appropriate?",
     options: {
       A: 'df["Age"].dropna()',
       B: 'df["Age"].fillna(df["Age"].mean())',
@@ -204,7 +199,7 @@ const QUESTIONS = [
     }
   },
   {
-    id: "Q20", topic: "Python / Pandas", text: "A customer DataFrame and an orders DataFrame both contain CustomerID. The analyst needs all customers, including those with no orders, with order details where available. Which operation is correct?",
+    id: "Q20", text: "A customer DataFrame and an orders DataFrame both contain CustomerID. The analyst needs all customers, including those with no orders, with order details where available. Which operation is correct?",
     options: {
       A: 'pd.concat([customers, orders])',
       B: 'pd.merge(customers, orders, on="CustomerID", how="left")',
@@ -237,6 +232,8 @@ let savedVersion = 0;
 let savePumpPromise = null;
 let isSubmitting = false;
 let isCompleted = false;
+let isFinalSyncWindow = false;
+let automaticSubmitRetryCount = 0;
 let saveStatusNode = null;
 let mcqAnsweredCountNode = null;
 let backendQueue = Promise.resolve();
@@ -262,6 +259,7 @@ let pythonDraftTimer = null;
 let pythonLatestCode = "";
 let pythonLastSavedCode = null;
 let pythonLatestExecutionResult = null;
+let pythonLatestRunCode = "";
 let pythonRunSavePromise = null;
 let pythonEditorReady = false;
 let pythonInitialCode = "";
@@ -383,6 +381,53 @@ function getSavedSession() {
   }
 }
 
+/** Best-effort last-chance snapshot when a candidate closes or refreshes the tab. */
+function sendEmergencyAutosaveBeacon() {
+  if (!sessionState || isCompleted || typeof navigator.sendBeacon !== "function") return;
+  const auth = { candidateId: sessionState.candidateId, sessionToken: sessionState.sessionToken };
+  const send = (action, fields) => {
+    try {
+      const payload = JSON.stringify(Object.assign({ action: action }, auth, fields || {}));
+      const body = new URLSearchParams({ payload: payload });
+      // Keep within typical browser keepalive/beacon payload limits.
+      if (body.toString().length > 58000) return false;
+      return navigator.sendBeacon(API_URL, body);
+    } catch (error) {
+      return false;
+    }
+  };
+
+  send("saveAnswers", { answers: Object.assign({}, answers) });
+
+  const query = typeof currentSqlSource === "function" ? currentSqlSource() : sqlDraftQuery;
+  const output = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
+  if (String(query || "").trim() || String(output || "").trim()) {
+    send("saveSqlSubmission", { sqlQuery: String(query || ""), sqlOutput: String(output || "") });
+  }
+
+  if (String(pythonLatestCode || "").trim() && pythonLatestCode !== pythonLastSavedCode) {
+    send("savePythonDraft", { pythonCode: String(pythonLatestCode) });
+  }
+
+  // Preserve the most recent Run output on abrupt tab close when it belongs
+  // to the latest source. A newer un-run draft is saved separately above.
+  const run = pythonLatestExecutionResult;
+  const runCode = String(pythonLatestRunCode || "");
+  if (run && runCode && runCode === String(pythonLatestCode || "")) {
+    let exitCode = null;
+    if (run.exitCode != null && Number.isFinite(Number(run.exitCode))) exitCode = Number(run.exitCode);
+    else if (run.code != null && Number.isFinite(Number(run.code))) exitCode = Number(run.code);
+    send("savePythonRun", {
+      pythonCode: runCode,
+      stdout: String(run.stdout || ""),
+      stderr: String(run.stderr || run.error || ""),
+      exitCode: exitCode
+    });
+  }
+}
+
+window.addEventListener("pagehide", sendEmergencyAutosaveBeacon);
+
 function updateSaveStatus(text, kind = "normal") {
   if (!saveStatusNode) return;
   saveStatusNode.textContent = text;
@@ -415,6 +460,7 @@ function showActiveSession(data, restored) {
   pythonLatestCode = pythonInitialCode;
   pythonLastSavedCode = pythonInitialCode;
   pythonLatestExecutionResult = null;
+  pythonLatestRunCode = "";
   pythonEditorReady = false;
   pythonAssessmentRendered = false;
 
@@ -467,7 +513,7 @@ function renderMcqSection() {
   heading.textContent = "Section 1 – Intermediate MCQ Assessment";
   const marks = document.createElement("p");
   marks.className = "mcq-section-marks";
-  marks.textContent = "20 questions · 2 marks each · Total: 40 marks";
+  marks.textContent = "20 questions · Total: 40 marks";
   const instruction = document.createElement("p");
   instruction.className = "mcq-section-instruction";
   instruction.textContent = "Answer all questions in sequence. All 20 questions are displayed together below. Your selected answers are saved automatically.";
@@ -489,11 +535,9 @@ function renderMcqSection() {
     meta.className = "mcq-question-meta";
     const number = document.createElement("span");
     number.className = "mcq-question-number";
-    number.textContent = "Question " + (index + 1) + " · 2 marks";
-    const topic = document.createElement("span");
-    topic.className = "topic-tag";
-    topic.textContent = q.topic;
-    meta.append(number, topic);
+    number.textContent = "Question " + (index + 1);
+    // Keep subject/topic labels hidden so candidates assess each question on its merits.
+    meta.appendChild(number);
 
     const prompt = document.createElement("h4");
     prompt.className = "mcq-question-prompt";
@@ -614,7 +658,7 @@ function populateStockMarketSqlEditor() {
   }, "*");
   sqlEditorReady = true;
   scheduleSqlDraftSave();
-  setSqlStatus("MySQL workspace loaded with the Stock Market schema. Your SQL draft autosaves while you work. The blue Copy button and green Save button are active actions.", "success");
+  setSqlStatus("MySQL workspace loaded with the Stock Market schema. Your SQL draft autosaves while you work. Use Save SQL Answer to save your work; your latest query and output also autosave while you work.", "success");
 }
 
 function handleOneCompilerSqlMessage(data) {
@@ -648,7 +692,7 @@ function scheduleSqlDraftSave() {
     saveSqlSubmissionNow()
       .then(() => setSqlStatus("Latest SQL query and output autosaved securely.", "success"))
       .catch(error => setSqlStatus("SQL autosave failed: " + error.message, "error"));
-  }, 1200);
+  }, 900);
 }
 
 function renderSqlSection() {
@@ -672,7 +716,35 @@ function renderSqlSection() {
 
   const note = document.createElement("p");
   note.className = "sql-note";
-  note.textContent = "The Stock Market schema and sample data are loaded into the MySQL editor below. Do not modify the setup script above the STUDENT QUERY marker. Write your SELECT query below that marker. Each Run starts by recreating the tables and loading the data.";
+  note.textContent = "The complete Stock Market schema and sample data are already loaded into the MySQL editor. Scroll to the top of the editor to inspect the setup, then write your SELECT query below the STUDENT QUERY marker. Each Run recreates the tables and reloads the sample data automatically.";
+
+  const schemaReference = document.createElement("details");
+  schemaReference.className = "sql-schema-reference";
+  const schemaSummary = document.createElement("summary");
+  schemaSummary.textContent = "View database schema – 6 tables";
+  const schemaIntro = document.createElement("p");
+  schemaIntro.className = "sql-note";
+  schemaIntro.textContent = "The full CREATE TABLE statements and sample records are preloaded in the editor. Use this quick reference to identify the available tables and columns.";
+  const schemaList = document.createElement("ul");
+  schemaList.className = "sql-schema-list";
+  const schemaTables = [
+    ["companies", "id, name, ticker, sector, exchange, market_cap_billions, founded_year"],
+    ["stock_prices", "id, ticker, price_date, open_price, close_price, high_price, low_price, volume"],
+    ["investors", "id, name, email, created_at"],
+    ["portfolios", "id, investor_id, name, cash_balance, created_at"],
+    ["holdings", "id, portfolio_id, ticker, shares, avg_cost_basis"],
+    ["trades", "id, portfolio_id, ticker, trade_type, shares, price_per_share, total_amount, traded_at"]
+  ];
+  schemaTables.forEach(([tableName, columnsText]) => {
+    const item = document.createElement("li");
+    const table = document.createElement("strong");
+    table.textContent = tableName + " – ";
+    const columnsTextNode = document.createElement("span");
+    columnsTextNode.textContent = columnsText;
+    item.append(table, columnsTextNode);
+    schemaList.appendChild(item);
+  });
+  schemaReference.append(schemaSummary, schemaIntro, schemaList);
 
   const playground = document.createElement("a");
   playground.href = "https://onecompiler.com/mysql";
@@ -680,6 +752,20 @@ function renderSqlSection() {
   playground.rel = "noopener noreferrer";
   playground.className = "sql-playground-link";
   playground.textContent = "Open MySQL editor in a separate tab (fallback)";
+
+  const fallbackHelp = document.createElement("details");
+  fallbackHelp.className = "sql-fallback-help";
+  const fallbackSummary = document.createElement("summary");
+  fallbackSummary.textContent = "Using the separate-tab fallback?";
+  const fallbackText = document.createElement("p");
+  fallbackText.className = "sql-note";
+  fallbackText.textContent = "Download the Stock Market setup SQL, open it in a text editor, copy the full contents into the separate MySQL editor, then add your SELECT query at the end and run it. Paste your query and complete result into the boxes below; they autosave in this assessment.";
+  const setupDownload = document.createElement("a");
+  setupDownload.href = new URL("./stock_market_setup.sql", window.location.href).href;
+  setupDownload.download = "stock_market_setup.sql";
+  setupDownload.className = "sql-setup-download";
+  setupDownload.textContent = "Download Stock Market setup SQL";
+  fallbackHelp.append(fallbackSummary, fallbackText, setupDownload);
 
   const workspace = document.createElement("div");
   workspace.className = "sql-workspace";
@@ -704,48 +790,6 @@ function renderSqlSection() {
   sqlStatusNode = status;
   status.textContent = "Loading MySQL workspace…";
   workspace.append(editorLabel, sqlEditorFrame);
-
-  const setupCopy = document.createElement("button");
-  setupCopy.type = "button";
-  setupCopy.className = "sql-copy-button";
-  setupCopy.textContent = "Copy Stock Market Setup Script";
-  setupCopy.title = "Copy the full Stock Market tables and sample data for the separate-tab fallback.";
-  setupCopy.addEventListener("click", async () => {
-    const setupScript = buildStockMarketEditorSource("");
-    let copied = false;
-
-    // Prefer the modern Clipboard API on HTTPS. Fall back for browsers that block it.
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(setupScript);
-        copied = true;
-      }
-    } catch (error) {
-      copied = false;
-    }
-
-    if (!copied) {
-      const temporary = document.createElement("textarea");
-      temporary.value = setupScript;
-      temporary.setAttribute("readonly", "readonly");
-      temporary.style.position = "fixed";
-      temporary.style.left = "-9999px";
-      document.body.appendChild(temporary);
-      temporary.select();
-      try {
-        copied = document.execCommand("copy");
-      } catch (error) {
-        copied = false;
-      }
-      temporary.remove();
-    }
-
-    if (copied) {
-      setSqlStatus("Copied successfully. Open the separate MySQL editor, paste the setup script, run it, then add your SELECT query below the STUDENT QUERY marker.", "success");
-    } else {
-      setSqlStatus("The browser blocked clipboard access. Use the embedded editor, or copy the schema manually from Stock Market Schema.txt.", "error");
-    }
-  });
 
   const columnsTitle = document.createElement("h4");
   columnsTitle.className = "sql-subheading";
@@ -891,9 +935,9 @@ function renderSqlSection() {
       next.disabled = isSubmitting;
     }
   });
-  buttons.append(back, setupCopy, save, next);
+  buttons.append(back, save, next);
 
-  assessmentArea.append(heading, marks, scenario, note, playground, workspace,
+  assessmentArea.append(heading, marks, scenario, note, schemaReference, playground, fallbackHelp, workspace,
     columnsTitle, columns, sampleTitle, sampleWrap, sampleInstruction,
     queryLabel, sqlQueryInput, outputLabel, sqlOutputInput, buttons, status);
 }
@@ -1047,7 +1091,7 @@ function schedulePythonDraftSave(code) {
   pythonDraftTimer = setTimeout(() => {
     pythonDraftTimer = null;
     savePythonDraftNow(pythonLatestCode).catch(error => setPythonStatus("Draft save failed: " + error.message, "error"));
-  }, 1300);
+  }, 900);
 }
 
 async function savePythonDraftNow(code) {
@@ -1131,6 +1175,7 @@ function handleOneCompilerMessage(data) {
   if (data.result && typeof data.result.stdout === "string") {
     const executedCode = code !== null ? code : pythonLatestCode;
     pythonLatestExecutionResult = data.result;
+    pythonLatestRunCode = String(executedCode || "");
     if (pythonDraftTimer) {
       clearTimeout(pythonDraftTimer);
       pythonDraftTimer = null;
@@ -1155,7 +1200,7 @@ function renderPythonSection() {
   intro.textContent = "Total: 30 marks (15 marks for a completely correct Total_Sales column and 15 marks for a completely correct Running_Total column). Calculate both values for every record, preserve the original dataset order (ascending ID), and submit one row per input record.";
   const instructions = document.createElement("ol");
   [
-    "Write your solution in solution.py. The portal saves your source as a candidate-specific .py file in the assessment team Drive.",
+    "Write your solution in solution.py. The portal automatically saves your source code as you work.",
     "Read the supplied file using: pd.read_csv('dataset/dataset.csv').",
     "Create submission.csv with exactly " + String(sessionState.function2RowCount || 50) + " data rows and columns: ID, Total_Sales, Running_Total.",
     "Keep submission.to_csv('submission.csv', index=False) as the last line of solution.py.",
@@ -1279,17 +1324,27 @@ async function submitAssessment(automatic) {
   if (sqlDraftTimer) { clearTimeout(sqlDraftTimer); sqlDraftTimer = null; }
   if (!automatic && !window.confirm("Submit your assessment now? You will not be able to change your answers after submission.")) return;
 
+  if (!automatic) automaticSubmitRetryCount = 0;
   isSubmitting = true;
-  const submittingText = automatic ? "Time is up. Saving and submitting your answers…" : "Saving and submitting your answers…";
-  if (pythonAssessmentRendered) {
-    setPythonStatus(submittingText);
-    if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "none";
-  } else if (sqlAssessmentRendered) {
-    setSqlStatus(submittingText);
-  } else {
-    updateSaveStatus(submittingText);
-  }
+  isFinalSyncWindow = Boolean(automatic || Date.now() >= sessionState.localDeadline);
+  const submittingText = isFinalSyncWindow
+    ? "Time is up. Saving your latest work and submitting…"
+    : "Saving and submitting your answers…";
+  stopCameraMonitoring(true);
+  if (pythonAssessmentRendered) setPythonStatus(submittingText);
+  else if (sqlAssessmentRendered) setSqlStatus(submittingText);
+  else updateSaveStatus(submittingText);
+
+  // Freeze every student-editable control at manual submit or timer expiry.
+  // The backend's short grace window is only for saves already in flight.
+  assessmentArea.querySelectorAll("input, textarea, button, select").forEach(control => {
+    control.disabled = true;
+  });
+  if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "none";
+  if (sqlEditorFrame) sqlEditorFrame.style.pointerEvents = "none";
   try {
+    // Persist all three sections before the server locks the attempt. The server
+    // accepts these in-flight requests for a 20-second final-sync grace period.
     const saved = await flushAnswers();
     if (saved === false || isCompleted) return;
     const sqlSaved = await flushSqlSubmission();
@@ -1301,73 +1356,118 @@ async function submitAssessment(automatic) {
       action: "submitAssessment",
       candidateId: sessionState.candidateId,
       sessionToken: sessionState.sessionToken,
-      auto: Boolean(automatic)
+      auto: Boolean(isFinalSyncWindow)
     });
 
     if (!result.ok) throw new Error(result.message || "Submission could not be completed.");
+    automaticSubmitRetryCount = 0;
     showCompleted(result);
   } catch (error) {
-    const message = "Submission issue: " + error.message + ". Your previously saved work remains on the server.";
+    const now = Date.now();
+    const deadlineReached = now >= sessionState.localDeadline;
+    const graceStillOpen = now < sessionState.localDeadline + 18000;
+    if ((automatic || deadlineReached) && graceStillOpen && automaticSubmitRetryCount < 7) {
+      automaticSubmitRetryCount++;
+      const retryMessage = "Connection interrupted while finalising. Saving your latest work and retrying…";
+      if (pythonAssessmentRendered) setPythonStatus(retryMessage);
+      else if (sqlAssessmentRendered) setSqlStatus(retryMessage);
+      else updateSaveStatus(retryMessage);
+      isSubmitting = false;
+      setTimeout(() => {
+        if (!isCompleted && sessionState) submitAssessment(true);
+      }, 2000);
+      return;
+    }
+    if (automatic || deadlineReached) {
+      const finalizingMessage = "Your time has ended. The server is finalising your saved work…";
+      if (pythonAssessmentRendered) setPythonStatus(finalizingMessage);
+      else if (sqlAssessmentRendered) setSqlStatus(finalizingMessage);
+      else updateSaveStatus(finalizingMessage);
+      setTimeout(() => verifyAutomaticFinalization(0), 2000);
+      return;
+    }
+    const message = "Submission issue: " + error.message + ". Your last successfully autosaved work remains on the server.";
     if (pythonAssessmentRendered) {
       setPythonStatus(message, "error");
-      if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
+      if (pythonEditorFrame && Date.now() < sessionState.localDeadline) pythonEditorFrame.style.pointerEvents = "auto";
     } else if (sqlAssessmentRendered) {
       setSqlStatus(message, "error");
+      if (sqlEditorFrame && Date.now() < sessionState.localDeadline) sqlEditorFrame.style.pointerEvents = "auto";
     } else {
       updateSaveStatus(message, "error");
     }
   } finally {
-    isSubmitting = false;
-    if (!isCompleted && pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
+    if (!isCompleted && Date.now() < sessionState.localDeadline) {
+      isSubmitting = false;
+      isFinalSyncWindow = false;
+      assessmentArea.querySelectorAll("input, textarea, button, select").forEach(control => {
+        control.disabled = false;
+      });
+      if (pythonEditorFrame) pythonEditorFrame.style.pointerEvents = "auto";
+      if (sqlEditorFrame) sqlEditorFrame.style.pointerEvents = "auto";
+    }
   }
 }
 
-function showCompleted(result) {
+async function verifyAutomaticFinalization(attempt = 0) {
+  if (!sessionState || isCompleted) return;
+  try {
+    const result = await callBackend({
+      action: "resume",
+      candidateId: sessionState.candidateId,
+      sessionToken: sessionState.sessionToken
+    });
+    if (result && (result.completed || result.code === "ALREADY_SUBMITTED")) {
+      showCompleted();
+      return;
+    }
+  } catch (error) {
+    // The one-minute server expiry trigger remains the final backstop.
+  }
+  if (attempt < 12 && !isCompleted) {
+    setTimeout(() => verifyAutomaticFinalization(attempt + 1), 1500);
+  }
+}
+
+function showCompleted() {
   if (timerInterval) clearInterval(timerInterval);
   if (pythonDraftTimer) clearTimeout(pythonDraftTimer);
   if (sqlDraftTimer) clearTimeout(sqlDraftTimer);
   pythonDraftTimer = null;
   sqlDraftTimer = null;
   isCompleted = true;
+  isSubmitting = false;
+  isFinalSyncWindow = false;
+  automaticSubmitRetryCount = 0;
   pythonEditorFrame = null;
   sqlEditorFrame = null;
   stopCameraMonitoring(true);
-  isSubmitting = false;
+
   loginSection.hidden = true;
   assessmentSection.hidden = false;
-  welcomeMessage.textContent = "Assessment submitted";
-  sessionMessage.textContent = "Your attempt is recorded. Session ID: " + (result.sessionId || (sessionState && sessionState.sessionId) || "");
-  timerDisplay.textContent = "Submission complete";
+  welcomeMessage.hidden = true;
+  sessionMessage.hidden = true;
+  timerDisplay.hidden = true;
+  if (cameraPanelNode) cameraPanelNode.hidden = true;
   assessmentArea.replaceChildren();
 
-  const card = document.createElement("div");
+  const card = document.createElement("section");
   card.className = "completion-card";
+  card.setAttribute("role", "status");
+  card.setAttribute("aria-live", "polite");
+
+  const icon = document.createElement("div");
+  icon.className = "completion-check-icon";
+  icon.setAttribute("aria-hidden", "true");
+  icon.textContent = "✓";
+
   const title = document.createElement("h3");
-  title.textContent = "Thank you. Your assessment has been submitted.";
-  const score = document.createElement("p");
-  score.className = "final-score";
-  const mcqMaximum = Number(result.scoreMax || 40);
-  score.textContent = "MCQ score: " + (Number(result.score || 0)) + " / " + mcqMaximum;
-  const sqlScore = document.createElement("p");
-  sqlScore.className = "final-score";
-  sqlScore.textContent = "SQL score: " + Number(result.sqlScore || 0) + " / 30";
-  const sqlFeedback = document.createElement("p");
-  sqlFeedback.textContent = result.sqlFeedback || (result.sqlStatus === "NOT_ATTEMPTED" ? "SQL task was not attempted." : "SQL evaluation status: " + (result.sqlStatus || "PENDING"));
-  const pythonScore = document.createElement("p");
-  pythonScore.className = "final-score";
-  pythonScore.textContent = "Python score: " + Number(result.pythonScore || 0) + " / 30";
-  const totalScore = document.createElement("p");
-  totalScore.className = "final-score";
-  const combinedScore = result.totalScore == null
-    ? Number(result.score || 0) + Number(result.sqlScore || 0) + Number(result.pythonScore || 0)
-    : Number(result.totalScore || 0);
-  const totalMaximum = Number(result.totalMax || 100);
-  totalScore.textContent = "Total score: " + combinedScore + " / " + totalMaximum;
-  const pythonFeedback = document.createElement("p");
-  pythonFeedback.textContent = result.pythonFeedback || (result.pythonStatus === "NOT_RUN" ? "Python task was not run before submission." : "Python evaluation status: " + (result.pythonStatus || "PENDING"));
-  const note = document.createElement("p");
-  note.textContent = "Your responses have been recorded. You cannot start another attempt with this candidate ID.";
-  card.append(title, score, sqlScore, sqlFeedback, pythonScore, totalScore, pythonFeedback, note);
+  title.textContent = "Thank you!";
+
+  const message = document.createElement("p");
+  message.textContent = "Your assessment has been submitted successfully.";
+
+  card.append(icon, title, message);
   assessmentArea.appendChild(card);
 }
 
@@ -1460,7 +1560,7 @@ function initializeCameraPanel() {
   cameraPanelNode = makeCameraElement("section", "camera-panel");
   const heading = makeCameraElement("h3", "camera-panel-title", "Camera monitoring and consent");
   const notice = makeCameraElement("p", "camera-notice",
-    "This pilot uses your webcam during the assessment. One photo is saved when the test starts and then every 5 minutes. Face presence and face count are checked on this device. Photos are uploaded to the assessment team's for review. The face-detection library may send technical usage/performance metrics to its provider, but the video frames used for face detection are processed on this device. Camera alerts do not automatically stop your test. This pilot does not identify a person's identity.");
+    "This pilot uses your webcam during the assessment. One photo is saved when the test starts and then every 5 minutes. Face presence and face count are checked on this device. Photos are stored for assessment-team review. The face-detection library may send technical usage/performance metrics to its provider, but the video frames used for face detection are processed on this device. Camera alerts do not automatically stop your test. This pilot does not identify a person's identity.");
   const consentLabel = makeCameraElement("label", "camera-consent-label");
   cameraConsentInput = document.createElement("input");
   cameraConsentInput.type = "checkbox";
