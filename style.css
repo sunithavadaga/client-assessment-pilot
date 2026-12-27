@@ -444,3 +444,63 @@ footer { text-align: center; color: #64748b; font-size: 13px; padding: 35px 10px
   .sql-actions button { width: 100%; }
   .sql-textarea { font-size: 12px; }
 }
+
+
+/* Section 1 — display all 20 MCQs in one continuous, numbered section. */
+.mcq-section-header {
+  padding: 4px 0 18px;
+  border-bottom: 1px solid #e2e8f0;
+  margin-bottom: 18px;
+}
+.mcq-section-title { margin: 8px 0 6px; }
+.mcq-section-marks { margin: 0 0 8px; font-weight: 700; color: #1d4ed8; }
+.mcq-section-instruction { margin: 0; color: #475569; line-height: 1.55; }
+.mcq-question-list { display: grid; gap: 16px; }
+.mcq-question-card {
+  padding: 18px;
+  border: 1px solid #dbe3ef;
+  border-radius: 12px;
+  background: #fff;
+  scroll-margin-top: 16px;
+}
+.mcq-question-meta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+.mcq-question-number { font-weight: 800; color: #334155; }
+.mcq-question-prompt {
+  margin: 0 0 14px;
+  color: #172554;
+  font-size: 16px;
+  line-height: 1.55;
+}
+.mcq-options-list { grid-template-columns: 1fr; gap: 8px; }
+.mcq-options-list .mcq-option { padding: 11px 12px; }
+.mcq-save-status { position: sticky; bottom: 8px; z-index: 2; padding: 9px 12px; background: #f8fafc; border-radius: 8px; }
+.mcq-section-actions { justify-content: flex-end; padding-top: 4px; }
+@media (min-width: 900px) {
+  .mcq-question-card { padding: 20px 22px; }
+  .mcq-options-list { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 640px) {
+  .mcq-question-card { padding: 14px; }
+  .mcq-section-actions { flex-direction: column; }
+  .mcq-section-actions button { width: 100%; }
+}
+
+/* Live Section 1 progress count, separate from autosave feedback. */
+.mcq-answered-count {
+  display: inline-flex;
+  align-items: center;
+  margin: 12px 0 0;
+  padding: 7px 11px;
+  border-radius: 999px;
+  background: #eef4ff;
+  color: #1e40af;
+  font-size: 13px;
+  font-weight: 700;
+}
