@@ -1460,7 +1460,7 @@ function initializeCameraPanel() {
   cameraPanelNode = makeCameraElement("section", "camera-panel");
   const heading = makeCameraElement("h3", "camera-panel-title", "Camera monitoring and consent");
   const notice = makeCameraElement("p", "camera-notice",
-    "This pilot uses your webcam during the assessment. One photo is saved when the test starts and then every 5 minutes. Face presence and face count are checked on this device. Photos are uploaded to the assessment team's Google Drive for review. The face-detection library may send technical usage/performance metrics to its provider, but the video frames used for face detection are processed on this device. Camera alerts do not automatically stop your test. This pilot does not identify a person's identity.");
+    "This pilot uses your webcam during the assessment. One photo is saved when the test starts and then every 5 minutes. Face presence and face count are checked on this device. Photos are uploaded to the assessment team's for review. The face-detection library may send technical usage/performance metrics to its provider, but the video frames used for face detection are processed on this device. Camera alerts do not automatically stop your test. This pilot does not identify a person's identity.");
   const consentLabel = makeCameraElement("label", "camera-consent-label");
   cameraConsentInput = document.createElement("input");
   cameraConsentInput.type = "checkbox";
