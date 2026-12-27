@@ -614,7 +614,7 @@ function populateStockMarketSqlEditor() {
   }, "*");
   sqlEditorReady = true;
   scheduleSqlDraftSave();
-  setSqlStatus("MySQL workspace loaded with the Stock Market schema. Your SQL draft autosaves while you work.", "success");
+  setSqlStatus("MySQL workspace loaded with the Stock Market schema. Your SQL draft autosaves while you work. The blue Copy button and green Save button are active actions.", "success");
 }
 
 function handleOneCompilerSqlMessage(data) {
@@ -703,18 +703,47 @@ function renderSqlSection() {
   status.setAttribute("role", "status");
   sqlStatusNode = status;
   status.textContent = "Loading MySQL workspace…";
-  workspace.append(editorLabel, sqlEditorFrame, status);
+  workspace.append(editorLabel, sqlEditorFrame);
 
   const setupCopy = document.createElement("button");
   setupCopy.type = "button";
-  setupCopy.className = "secondary-button";
-  setupCopy.textContent = "Copy Stock Market setup script (for separate-tab fallback)";
+  setupCopy.className = "sql-copy-button";
+  setupCopy.textContent = "Copy Stock Market Setup Script";
+  setupCopy.title = "Copy the full Stock Market tables and sample data for the separate-tab fallback.";
   setupCopy.addEventListener("click", async () => {
+    const setupScript = buildStockMarketEditorSource("");
+    let copied = false;
+
+    // Prefer the modern Clipboard API on HTTPS. Fall back for browsers that block it.
     try {
-      await navigator.clipboard.writeText(buildStockMarketEditorSource(""));
-      setSqlStatus("Stock Market setup script copied. Paste it into the separate MySQL editor, then write your query below the marker.", "success");
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(setupScript);
+        copied = true;
+      }
     } catch (error) {
-      setSqlStatus("Clipboard access was blocked. Use the embedded editor or manually copy the setup script from the supplied schema file.", "error");
+      copied = false;
+    }
+
+    if (!copied) {
+      const temporary = document.createElement("textarea");
+      temporary.value = setupScript;
+      temporary.setAttribute("readonly", "readonly");
+      temporary.style.position = "fixed";
+      temporary.style.left = "-9999px";
+      document.body.appendChild(temporary);
+      temporary.select();
+      try {
+        copied = document.execCommand("copy");
+      } catch (error) {
+        copied = false;
+      }
+      temporary.remove();
+    }
+
+    if (copied) {
+      setSqlStatus("Copied successfully. Open the separate MySQL editor, paste the setup script, run it, then add your SELECT query below the STUDENT QUERY marker.", "success");
+    } else {
+      setSqlStatus("The browser blocked clipboard access. Use the embedded editor, or copy the schema manually from Stock Market Schema.txt.", "error");
     }
   });
 
@@ -814,17 +843,34 @@ function renderSqlSection() {
 
   const save = document.createElement("button");
   save.type = "button";
-  save.className = "secondary-button";
+  save.className = "sql-save-button";
   save.textContent = "Save SQL Answer";
+  save.title = "Save the current SQL query and execution output to your candidate record.";
   save.disabled = isSubmitting;
   save.addEventListener("click", async () => {
+    const queryBeforeSave = currentSqlSource();
+    const outputBeforeSave = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
+    if (!String(queryBeforeSave || "").trim() && !String(outputBeforeSave || "").trim()) {
+      setSqlStatus("Nothing to save yet. Enter your SQL query and paste or generate its execution output first.", "error");
+      return;
+    }
+
+    const originalLabel = save.textContent;
     try {
       save.disabled = true;
+      save.textContent = "Saving SQL Answer…";
       const result = await flushSqlSubmission();
-      setSqlStatus(result && result.sqlFeedback ? result.sqlFeedback : "SQL query and output saved. The latest saved work will be evaluated at submission.", "success");
+      if (result === true) {
+        setSqlStatus("Your latest SQL query and output are already saved in your candidate record.", "success");
+      } else {
+        setSqlStatus(result && result.message
+          ? result.message
+          : "SQL query and output saved securely. Your latest saved work will be evaluated at submission.", "success");
+      }
     } catch (error) {
       setSqlStatus("SQL save failed: " + error.message, "error");
     } finally {
+      save.textContent = originalLabel;
       save.disabled = isSubmitting;
     }
   });
@@ -849,7 +895,7 @@ function renderSqlSection() {
 
   assessmentArea.append(heading, marks, scenario, note, playground, workspace,
     columnsTitle, columns, sampleTitle, sampleWrap, sampleInstruction,
-    queryLabel, sqlQueryInput, outputLabel, sqlOutputInput, buttons);
+    queryLabel, sqlQueryInput, outputLabel, sqlOutputInput, buttons, status);
 }
 
 function currentSqlSource() {
