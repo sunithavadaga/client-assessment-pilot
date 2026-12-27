@@ -1,6 +1,6 @@
 /****************************************************
- CLIENT ASSESSMENT PILOT — STEP 29 SQL + PYTHON SUBMISSIONS
- 10 MCQs | beginner SQL | Python task | 20-minute test
+ CLIENT ASSESSMENT PILOT — STEP 30: 20 MCQs + SQL + PYTHON
+ 20 intermediate MCQs | SQL task | Python task | 100 marks | 20-minute test
  The answer key is NOT present in this public file.
 ****************************************************/
 
@@ -18,94 +18,193 @@ const FACE_MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_det
 const MEDIAPIPE_BUNDLE_URL = `https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@${MEDIAPIPE_VERSION}/vision_bundle.mjs`;
 
 const QUESTIONS = [
+  // EXCEL — 4 questions
   {
-    id: "Q1", topic: "Excel", text: "A sales analyst has 99 transaction rows. Column B contains order statuses, and the analyst needs to count only rows marked Delivered. Which formula is most appropriate?",
+    id: "Q1", topic: "Excel", text: "A sales analyst needs total revenue for the East region during January 2026. Region is in column B, OrderDate in column A and Revenue in column D. Which formula correctly applies all three conditions?",
     options: {
-      A: "=COUNT(B2:B100)",
-      B: '=COUNTIF(B2:B100,"Delivered")',
-      C: "=SUM(B2:B100)",
-      D: "=COUNTA(B2:B100)"
+      A: '=SUMIF(B2:B500,"East",D2:D500)',
+      B: '=SUMIFS(D2:D500,B2:B500,"East",A2:A500,">="&DATE(2026,1,1),A2:A500,"<"&DATE(2026,2,1))',
+      C: '=COUNTIFS(B2:B500,"East",A2:A500,"January")',
+      D: '=AVERAGEIFS(D2:D500,B2:B500,"East")'
     }
   },
   {
-    id: "Q2", topic: "Excel", text: "A product table contains ProductID and Price. Cell A2 contains a ProductID, and the analyst wants the matching price with a message if the ID is missing. Which formula is best?",
+    id: "Q2", topic: "Excel", text: "An analyst uses a PivotTable to report the number of unique customers, but several customers have multiple transactions. Which PivotTable capability should be used?",
     options: {
-      A: "=SUMIF(Products[ProductID],A2,Products[Price])",
-      B: "=COUNTIF(Products[ProductID],A2)",
-      C: '=XLOOKUP(A2,Products[ProductID],Products[Price],"Not found")',
-      D: "=CONCAT(A2,Products[Price])"
+      A: "Count the CustomerID field in a normal PivotTable",
+      B: "Add CustomerID to the Rows area",
+      C: "Use Distinct Count after adding the data to the Data Model",
+      D: "Sort CustomerID and use Grand Total"
     }
   },
   {
-    id: "Q3", topic: "Excel", text: "A transaction file contains duplicate rows caused by repeated imports. The analyst must remove exact duplicate records while retaining one copy. Which Excel feature should be used?",
+    id: "Q3", topic: "Excel", text: "A worksheet is filtered to show only active transactions. The analyst wants a total that updates to include visible filtered rows and exclude manually hidden rows. Which function is most suitable?",
     options: {
-      A: "Data → Remove Duplicates",
-      B: "Sort Z to A",
-      C: "Text to Columns",
-      D: "Conditional Formatting"
+      A: "SUM",
+      B: "COUNT",
+      C: "AVERAGE",
+      D: "SUBTOTAL with function_num 109"
     }
   },
   {
-    id: "Q4", topic: "Power BI", text: "A report needs a Total Sales measure that responds to report filters and slicers. Which DAX expression is the best starting point?",
+    id: "Q4", topic: "Excel", text: "A lookup formula sometimes returns #N/A when a product code is missing. The report should display the text Not Found instead. Which formula is the best choice?",
+    options: {
+      A: '=IFERROR(XLOOKUP(G2,A2:A100,C2:C100),"Not Found")',
+      B: '=SUM(G2,A2:A100)',
+      C: '=COUNTIF(A2:A100,G2)',
+      D: '=CONCAT(G2,C2:C100)'
+    }
+  },
+
+  // POWER BI — 4 questions
+  {
+    id: "Q5", topic: "Power BI", text: "A report needs a Total Sales value that changes when users select a region or product category in slicers. Which DAX expression should be created as a measure?",
     options: {
       A: "Total Sales = COUNTROWS(Sales)",
-      B: "Total Sales = SUM(Sales[Amount])",
-      C: "Total Sales = AVERAGE(Sales[Amount])",
-      D: "Total Sales = DISTINCTCOUNT(Sales[Amount])"
+      B: "Total Sales = SUM(Sales[NetAmount])",
+      C: "Total Sales = MAX(Sales[NetAmount])",
+      D: "Total Sales = DISTINCTCOUNT(Sales[NetAmount])"
     }
   },
   {
-    id: "Q5", topic: "Power BI", text: "A Customer table has one row per customer. A Sales table can have many transactions for the same customer. Which relationship is normally appropriate?",
+    id: "Q6", topic: "Power BI", text: "A Total Sales measure already exists. The analyst needs a second measure that shows sales only for the Furniture category while retaining other report filters. Which DAX pattern is appropriate?",
     options: {
-      A: "Customer[CustomerID] one-to-many Sales[CustomerID]",
-      B: "Customer and Sales must be many-to-many",
-      C: "No relationship is needed",
-      D: "A one-to-one relationship from Sales to Customer"
+      A: "SUMX(Furniture, [Total Sales])",
+      B: "FILTER([Total Sales], Product[Category])",
+      C: 'CALCULATE([Total Sales], Product[Category] = "Furniture")',
+      D: "RELATED([Total Sales])"
     }
   },
   {
-    id: "Q6", topic: "SQL", text: "A query groups orders by customer and should return only customers whose total spending exceeds 10,000. Which clause filters the grouped totals?",
+    id: "Q7", topic: "Power BI", text: "A Sales table contains many rows for each product, while the Product table contains one row per ProductID. Which relationship is normally appropriate in a star schema?",
     options: {
-      A: "WHERE SUM(order_total) > 10000",
-      B: "ORDER BY SUM(order_total) > 10000",
-      C: "HAVING SUM(order_total) > 10000",
-      D: "DISTINCT SUM(order_total) > 10000"
+      A: "Many-to-many from Product to Sales",
+      B: "One-to-one from Product to Sales",
+      C: "Many-to-one from Product to Sales with bidirectional filtering always enabled",
+      D: "One-to-many from Product[ProductID] to Sales[ProductID]"
     }
   },
   {
-    id: "Q7", topic: "SQL", text: "An analyst must list every customer, including customers who have never placed an order. Which join should be used when Customers is the left table?",
+    id: "Q8", topic: "Power BI", text: "A calculated total must respond dynamically to slicers and visual filters. Which statement best explains why a measure is preferred over a calculated column for this requirement?",
     options: {
-      A: "INNER JOIN Orders",
-      B: "LEFT JOIN Orders",
-      C: "CROSS JOIN Orders",
-      D: "SELF JOIN Orders"
+      A: "A measure is evaluated in the current filter context when the visual is queried",
+      B: "A measure stores a separate result permanently in every table row",
+      C: "A calculated column always refreshes when a slicer changes",
+      D: "Measures can only contain text values"
+    }
+  },
+
+  // POWER QUERY — 4 questions
+  {
+    id: "Q9", topic: "Power Query", text: "A folder contains one Excel file for each month, and every file has the same column structure. The analyst wants one refreshable table containing all months. Which Power Query approach is most appropriate?",
+    options: {
+      A: "Import each file as a separate manual table and copy rows",
+      B: "Get Data → From Folder, then Combine and Transform",
+      C: "Use Conditional Formatting",
+      D: "Create a relationship between the files"
     }
   },
   {
-    id: "Q8", topic: "SQL", text: "An analyst wants to define a named temporary result set at the beginning of a query and reference it in the main SELECT statement. Which SQL construct is designed for this?",
+    id: "Q10", topic: "Power Query", text: "A CSV import contains three report-title rows before the actual column headings. Which sequence should the analyst use to prepare the table correctly?",
     options: {
-      A: "TRIGGER",
-      B: "INDEX",
-      C: "VIEW",
-      D: "WITH common_table_expression AS (...)"
+      A: "Remove Columns, then Group By",
+      B: "Split Column, then Merge Queries",
+      C: "Remove Top Rows (3), then Use First Row as Headers",
+      D: "Replace Values, then Pivot Column"
     }
   },
   {
-    id: "Q9", topic: "Python / Pandas", text: "A DataFrame named df has columns Region and Sales. The analyst wants total sales for each region. Which Pandas expression is correct?",
+    id: "Q11", topic: "Power Query", text: "A monthly report has separate columns for Jan, Feb, Mar and Apr. The analyst wants a tidy table with one Month column and one Sales column for easier analysis. Which transformation should be used?",
     options: {
-      A: 'df.groupby("Region")["Sales"].sum()',
-      B: 'df["Region"].sum("Sales")',
-      C: 'df.groupby("Sales")["Region"].count()',
+      A: "Transpose only",
+      B: "Group By",
+      C: "Merge Columns",
+      D: "Unpivot Columns"
+    }
+  },
+  {
+    id: "Q12", topic: "Power Query", text: "A date column contains values such as 31/12/2025, but Power Query interprets them incorrectly because the computer uses a different regional format. What is the best fix?",
+    options: {
+      A: "Change Type → Using Locale and select the correct regional format",
+      B: "Remove all date values",
+      C: "Convert the date to a whole number",
+      D: "Sort the column descending"
+    }
+  },
+
+  // SQL — 4 questions
+  {
+    id: "Q13", topic: "SQL", text: "An analyst groups orders by CustomerID and wants only customers whose total order value is greater than 50,000. Which clause filters the aggregated groups?",
+    options: {
+      A: "WHERE SUM(OrderValue) > 50000",
+      B: "HAVING SUM(OrderValue) > 50000",
+      C: "ORDER BY SUM(OrderValue) > 50000",
+      D: "DISTINCT SUM(OrderValue) > 50000"
+    }
+  },
+  {
+    id: "Q14", topic: "SQL", text: "A report must list every customer, including customers who have not placed any orders. After a LEFT JOIN from Customers to Orders, which expression correctly counts only actual orders?",
+    options: {
+      A: "COUNT(*)",
+      B: "SUM(Customers.CustomerID)",
+      C: "COUNT(Orders.OrderID)",
+      D: "COUNT(DISTINCT Customers.CustomerID)"
+    }
+  },
+  {
+    id: "Q15", topic: "SQL", text: "An orders table has multiple orders per customer. The analyst needs to identify the most recent order for each customer using a window function. Which expression is appropriate?",
+    options: {
+      A: "ROW_NUMBER() OVER (PARTITION BY CustomerID ORDER BY OrderDate DESC)",
+      B: "COUNT(*) OVER (ORDER BY CustomerID)",
+      C: "SUM(OrderDate) GROUP BY CustomerID",
+      D: "RANK(CustomerID)"
+    }
+  },
+  {
+    id: "Q16", topic: "SQL", text: "A query calculates total sales by region. Some regions have no matching sales rows after a LEFT JOIN, and the report should display 0 instead of NULL for the total. Which expression is suitable?",
+    options: {
+      A: "NULLIF(SUM(SalesAmount), 0)",
+      B: "COALESCE(SUM(SalesAmount), 0)",
+      C: "CONCAT(SUM(SalesAmount), 0)",
+      D: "COUNT(SalesAmount, 0)"
+    }
+  },
+
+  // PYTHON / PANDAS — 4 questions
+  {
+    id: "Q17", topic: "Python / Pandas", text: "A DataFrame df contains Region and Sales columns. The analyst wants total sales for each region. Which Pandas expression is correct?",
+    options: {
+      A: 'df["Region"].sum("Sales")',
+      B: 'df.groupby("Sales")["Region"].count()',
+      C: 'df.groupby("Region")["Sales"].sum()',
       D: 'df["Sales"].unique("Region")'
     }
   },
   {
-    id: "Q10", topic: "Python / Pandas", text: "Before cleaning a DataFrame, an analyst wants to count missing values in every column. Which expression is correct?",
+    id: "Q18", topic: "Python / Pandas", text: "An analyst wants to keep only rows where Sales is greater than 1,000 and display only Region and Sales. Which Pandas statement is correct?",
     options: {
-      A: "df.countna()",
-      B: "df.nulls().count()",
-      C: "df.isna().sum()",
-      D: "df.empty.sum()"
+      A: 'df.loc[df["Sales"] > 1000, ["Region", "Sales"]]',
+      B: 'df.groupby("Sales")["Region"]',
+      C: 'df["Sales"].dropna(["Region"] > 1000)',
+      D: 'df.loc[["Region", "Sales"] > 1000]'
+    }
+  },
+  {
+    id: "Q19", topic: "Python / Pandas", text: "The Age column contains missing values. The analyst wants to replace missing ages with the median age because the data contains some unusually high ages. Which expression is appropriate?",
+    options: {
+      A: 'df["Age"].dropna()',
+      B: 'df["Age"].fillna(df["Age"].mean())',
+      C: 'df["Age"].isna().sum()',
+      D: 'df["Age"].fillna(df["Age"].median())'
+    }
+  },
+  {
+    id: "Q20", topic: "Python / Pandas", text: "A customer DataFrame and an orders DataFrame both contain CustomerID. The analyst needs all customers, including those with no orders, with order details where available. Which operation is correct?",
+    options: {
+      A: 'pd.concat([customers, orders])',
+      B: 'pd.merge(customers, orders, on="CustomerID", how="left")',
+      C: 'customers.join(orders, how="inner")',
+      D: 'pd.pivot_table(customers, orders, on="CustomerID")'
     }
   }
 ];
@@ -340,7 +439,7 @@ function renderCurrentQuestion() {
   topRow.className = "mcq-top-row";
   const number = document.createElement("div");
   number.className = "question-count";
-  number.textContent = "Question " + (currentQuestionIndex + 1) + " of " + QUESTIONS.length + " · 1 mark";
+  number.textContent = "Question " + (currentQuestionIndex + 1) + " of " + QUESTIONS.length + " · 2 marks";
   const topic = document.createElement("span");
   topic.className = "topic-tag";
   topic.textContent = q.topic;
@@ -442,8 +541,8 @@ function showReviewSummary() {
   const intro = document.createElement("p");
   intro.className = "review-intro";
   intro.textContent = unanswered
-    ? answered + " of 10 answered. " + unanswered + " question(s) are unanswered. You can edit them before submitting."
-    : "All 10 questions have an answer. Review them before submitting.";
+    ? answered + " of " + QUESTIONS.length + " answered. " + unanswered + " question(s) are unanswered. You can edit them before submitting."
+    : "All " + QUESTIONS.length + " questions have an answer. Review them before submitting. MCQ total: 40 marks.";
   assessmentArea.append(heading, intro);
 
   QUESTIONS.forEach((q, index) => {
@@ -1079,7 +1178,8 @@ function showCompleted(result) {
   title.textContent = "Thank you. Your assessment has been submitted.";
   const score = document.createElement("p");
   score.className = "final-score";
-  score.textContent = "MCQ score: " + (Number(result.score || 0)) + " / 10";
+  const mcqMaximum = Number(result.scoreMax || 40);
+  score.textContent = "MCQ score: " + (Number(result.score || 0)) + " / " + mcqMaximum;
   const sqlScore = document.createElement("p");
   sqlScore.className = "final-score";
   sqlScore.textContent = "SQL score: " + Number(result.sqlScore || 0) + " / 30";
@@ -1093,7 +1193,8 @@ function showCompleted(result) {
   const combinedScore = result.totalScore == null
     ? Number(result.score || 0) + Number(result.sqlScore || 0) + Number(result.pythonScore || 0)
     : Number(result.totalScore || 0);
-  totalScore.textContent = "Total score: " + combinedScore + " / 70";
+  const totalMaximum = Number(result.totalMax || 100);
+  totalScore.textContent = "Total score: " + combinedScore + " / " + totalMaximum;
   const pythonFeedback = document.createElement("p");
   pythonFeedback.textContent = result.pythonFeedback || (result.pythonStatus === "NOT_RUN" ? "Python task was not run before submission." : "Python evaluation status: " + (result.pythonStatus || "PENDING"));
   const note = document.createElement("p");
