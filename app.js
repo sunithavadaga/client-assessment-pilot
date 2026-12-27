@@ -381,6 +381,10 @@ function getSavedSession() {
   }
 }
 
+function clearSavedSession() {
+  try { localStorage.removeItem(STORAGE_KEY); } catch (error) { /* Storage may be unavailable. */ }
+}
+
 /** Best-effort last-chance snapshot when a candidate closes or refreshes the tab. */
 function sendEmergencyAutosaveBeacon() {
   if (!sessionState || isCompleted || typeof navigator.sendBeacon !== "function") return;
@@ -1430,6 +1434,10 @@ async function verifyAutomaticFinalization(attempt = 0) {
 }
 
 function showCompleted() {
+  // The server remains authoritative for the one-attempt rule. Clear only this
+  // browser's completed-session token so the next candidate can log in without
+  // refreshing or being redirected into the previous candidate's completion screen.
+  clearSavedSession();
   if (timerInterval) clearInterval(timerInterval);
   if (pythonDraftTimer) clearTimeout(pythonDraftTimer);
   if (sqlDraftTimer) clearTimeout(sqlDraftTimer);
@@ -1524,12 +1532,36 @@ async function restoreSession() {
       sessionToken: saved.sessionToken
     });
     if (!result.ok) {
+      if (result.code === "SESSION_NOT_ACTIVE" || result.code === "ALREADY_SUBMITTED") {
+        clearSavedSession();
+        sessionState = null;
+        isCompleted = false;
+        assessmentSection.hidden = true;
+        loginSection.hidden = false;
+        loginButton.disabled = false;
+        showStatus(
+          "The previous browser session is no longer active. You may log in with an eligible candidate's details.",
+          "normal"
+        );
+        return;
+      }
       showStatus(result.message || "Unable to resume this session. Contact the administrator.", "error");
       return;
     }
     if (result.completed) {
-      sessionState = { candidateId: result.candidateId, candidateName: result.candidateName, sessionId: result.sessionId };
-      showCompleted(result);
+      // This is a completed token left in this browser from an earlier candidate.
+      // Do not show the old candidate's thank-you page over the login form.
+      // The backend still prevents that candidate from starting a second attempt.
+      clearSavedSession();
+      sessionState = null;
+      isCompleted = false;
+      assessmentSection.hidden = true;
+      loginSection.hidden = false;
+      loginButton.disabled = false;
+      showStatus(
+        "The previous attempt on this browser has already been submitted. You may now log in with the next candidate's details.",
+        "normal"
+      );
       return;
     }
     applyServerAnswers(result.answers);
