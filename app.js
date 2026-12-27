@@ -750,26 +750,6 @@ function renderSqlSection() {
   });
   schemaReference.append(schemaSummary, schemaIntro, schemaList);
 
-  const playground = document.createElement("a");
-  playground.href = "https://onecompiler.com/mysql";
-  playground.target = "_blank";
-  playground.rel = "noopener noreferrer";
-  playground.className = "sql-playground-link";
-  playground.textContent = "Open MySQL editor in a separate tab (fallback)";
-
-  const fallbackHelp = document.createElement("details");
-  fallbackHelp.className = "sql-fallback-help";
-  const fallbackSummary = document.createElement("summary");
-  fallbackSummary.textContent = "Using the separate-tab fallback?";
-  const fallbackText = document.createElement("p");
-  fallbackText.className = "sql-note";
-  fallbackText.textContent = "Download the Stock Market setup SQL, open it in a text editor, copy the full contents into the separate MySQL editor, then add your SELECT query at the end and run it. Paste your query and complete result into the boxes below; they autosave in this assessment.";
-  const setupDownload = document.createElement("a");
-  setupDownload.href = new URL("./stock_market_setup.sql", window.location.href).href;
-  setupDownload.download = "stock_market_setup.sql";
-  setupDownload.className = "sql-setup-download";
-  setupDownload.textContent = "Download Stock Market setup SQL";
-  fallbackHelp.append(fallbackSummary, fallbackText, setupDownload);
 
   const workspace = document.createElement("div");
   workspace.className = "sql-workspace";
@@ -844,12 +824,12 @@ function renderSqlSection() {
   const queryLabel = document.createElement("label");
   queryLabel.className = "sql-input-label";
   queryLabel.setAttribute("for", "stockSqlQuery");
-  queryLabel.textContent = "SQL query captured from the editor (manual fallback)";
+  queryLabel.textContent = "SQL query";
   sqlQueryInput = document.createElement("textarea");
   sqlQueryInput.id = "stockSqlQuery";
   sqlQueryInput.className = "sql-textarea";
   sqlQueryInput.rows = 5;
-  sqlQueryInput.placeholder = "If the embedded editor is unavailable, paste your SELECT query here.";
+  sqlQueryInput.placeholder = "Paste your SELECT query here if it is not captured automatically.";
   sqlQueryInput.value = extractStockQueryFromEditor(sqlDraftQuery);
   sqlQueryInput.addEventListener("input", () => {
     sqlEditorCode = sqlQueryInput.value;
@@ -941,7 +921,7 @@ function renderSqlSection() {
   });
   buttons.append(back, save, next);
 
-  assessmentArea.append(heading, marks, scenario, note, schemaReference, playground, fallbackHelp, workspace,
+  assessmentArea.append(heading, marks, scenario, note, schemaReference, workspace,
     columnsTitle, columns, sampleTitle, sampleWrap, sampleInstruction,
     queryLabel, sqlQueryInput, outputLabel, sqlOutputInput, buttons, status);
 }
