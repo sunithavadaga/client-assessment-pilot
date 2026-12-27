@@ -1,6 +1,6 @@
 /****************************************************
  CLIENT ASSESSMENT PILOT — STEP 32: SEQUENTIAL 20 MCQs + SQL + DATA ANALYSIS
- 20 intermediate MCQs | SQL task | Python task | 100 marks | 20-minute test
+ 20 intermediate MCQs | SQL task | Python task | 100 marks | 150-minute test
  The answer key is NOT present in this public file.
 ****************************************************/
 
@@ -11,6 +11,11 @@ const STORAGE_KEY = "client_assessment_pilot_session";
 const ALLOWED_RESPONSE_ORIGINS = origin =>
   origin === "https://script.google.com" ||
   /^https:\/\/([a-z0-9-]+\.)*googleusercontent\.com$/i.test(origin);
+
+
+// Public exercise schema: the stock tables and seed rows supplied with this assessment.
+const STOCK_MARKET_SCHEMA_SQL = "DROP TABLE IF EXISTS trades;\nDROP TABLE IF EXISTS holdings;\nDROP TABLE IF EXISTS portfolios;\nDROP TABLE IF EXISTS investors;\nDROP TABLE IF EXISTS stock_prices;\nDROP TABLE IF EXISTS companies;\n\n" + "-- Stock Market Schema\n-- companies, stocks, daily prices, portfolios, holdings, trades\n\nCREATE TABLE companies (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    name VARCHAR(500) NOT NULL,\n    ticker VARCHAR(500) UNIQUE NOT NULL,\n    sector VARCHAR(500),\n    exchange VARCHAR(500) DEFAULT 'NASDAQ',\n    market_cap_billions NUMERIC(10,2),\n    founded_year INTEGER\n);\n\nCREATE TABLE stock_prices (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    ticker VARCHAR(500),\n    price_date DATE NOT NULL,\n    open_price NUMERIC(10,2) NOT NULL,\n    close_price NUMERIC(10,2) NOT NULL,\n    high_price NUMERIC(10,2) NOT NULL,\n    low_price NUMERIC(10,2) NOT NULL,\n    volume BIGINT,\n    UNIQUE (ticker, price_date)\n);\n\nCREATE TABLE investors (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    name VARCHAR(500) NOT NULL,\n    email VARCHAR(500) UNIQUE NOT NULL,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE portfolios (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    investor_id INTEGER,\n    name VARCHAR(500) NOT NULL,\n    cash_balance NUMERIC(12,2) DEFAULT 10000.00,\n    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nCREATE TABLE holdings (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    portfolio_id INTEGER,\n    ticker VARCHAR(500),\n    shares NUMERIC(12,4) NOT NULL,\n    avg_cost_basis NUMERIC(10,2) NOT NULL,\n    UNIQUE (portfolio_id, ticker)\n);\n\nCREATE TABLE trades (\n    id INT AUTO_INCREMENT PRIMARY KEY,\n    portfolio_id INTEGER,\n    ticker VARCHAR(500),\n    trade_type VARCHAR(500) CHECK (trade_type IN ('buy', 'sell')),\n    shares NUMERIC(12,4) NOT NULL,\n    price_per_share NUMERIC(10,2) NOT NULL,\n    total_amount NUMERIC(12,2) NOT NULL,\n    traded_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP\n);\n\nINSERT INTO companies (name, ticker, sector, exchange, market_cap_billions, founded_year) VALUES\n    ('Apple Inc.', 'AAPL', 'Technology', 'NASDAQ', 3150.00, 1976),\n    ('Microsoft Corp.', 'MSFT', 'Technology', 'NASDAQ', 2950.00, 1975),\n    ('NVIDIA Corp.', 'NVDA', 'Semiconductors', 'NASDAQ', 2200.00, 1993),\n    ('Alphabet Inc.', 'GOOGL', 'Technology', 'NASDAQ', 1980.00, 1998),\n    ('Amazon.com', 'AMZN', 'Consumer Discretionary', 'NASDAQ', 1820.00, 1994),\n    ('Meta Platforms', 'META', 'Communication', 'NASDAQ', 1350.00, 2004),\n    ('Tesla Inc.', 'TSLA', 'Automotive', 'NASDAQ', 680.00, 2003),\n    ('Berkshire Hathaway', 'BRK.B', 'Financials', 'NYSE', 860.00, 1839),\n    ('JPMorgan Chase', 'JPM', 'Financials', 'NYSE', 590.00, 1799),\n    ('Eli Lilly', 'LLY', 'Healthcare', 'NYSE', 780.00, 1876);\n\nINSERT INTO stock_prices (ticker, price_date, open_price, close_price, high_price, low_price, volume) VALUES\n    ('AAPL', DATE_SUB(CURRENT_DATE, INTERVAL 4 DAY), 227.50, 229.80, 230.10, 226.90, 52000000),\n    ('AAPL', DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), 229.80, 228.40, 231.50, 228.00, 48000000),\n    ('AAPL', DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), 228.40, 232.10, 232.80, 227.90, 61000000),\n    ('AAPL', DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), 232.10, 231.50, 233.20, 230.80, 44000000),\n    ('AAPL', CURRENT_DATE,     231.50, 233.80, 234.10, 231.00, 38000000),\n    ('MSFT', DATE_SUB(CURRENT_DATE, INTERVAL 4 DAY), 418.20, 421.50, 422.80, 417.60, 18000000),\n    ('MSFT', DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), 421.50, 419.80, 423.10, 419.20, 17500000),\n    ('MSFT', DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), 419.80, 425.60, 426.30, 419.40, 21000000),\n    ('MSFT', DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), 425.60, 423.90, 426.80, 423.10, 16000000),\n    ('MSFT', CURRENT_DATE,     423.90, 428.20, 429.50, 423.50, 19000000),\n    ('NVDA', DATE_SUB(CURRENT_DATE, INTERVAL 4 DAY), 138.40, 142.80, 143.50, 137.90, 220000000),\n    ('NVDA', DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), 142.80, 139.60, 143.20, 139.10, 198000000),\n    ('NVDA', DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), 139.60, 145.20, 145.80, 139.20, 245000000),\n    ('NVDA', DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), 145.20, 143.80, 145.90, 143.20, 189000000),\n    ('NVDA', CURRENT_DATE,     143.80, 147.50, 148.20, 143.50, 210000000),\n    ('GOOGL', DATE_SUB(CURRENT_DATE, INTERVAL 4 DAY), 193.10, 195.40, 195.90, 192.80, 22000000),\n    ('GOOGL', DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), 195.40, 194.20, 196.10, 193.80, 20000000),\n    ('GOOGL', DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), 194.20, 197.80, 198.20, 193.90, 25000000),\n    ('GOOGL', DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), 197.80, 196.50, 198.40, 196.10, 19000000),\n    ('GOOGL', CURRENT_DATE,     196.50, 199.20, 199.80, 196.20, 23000000),\n    ('TSLA', DATE_SUB(CURRENT_DATE, INTERVAL 4 DAY), 248.90, 254.20, 255.80, 248.10, 89000000),\n    ('TSLA', DATE_SUB(CURRENT_DATE, INTERVAL 3 DAY), 254.20, 249.80, 255.10, 249.20, 94000000),\n    ('TSLA', DATE_SUB(CURRENT_DATE, INTERVAL 2 DAY), 249.80, 258.40, 259.10, 249.50, 102000000),\n    ('TSLA', DATE_SUB(CURRENT_DATE, INTERVAL 1 DAY), 258.40, 256.90, 259.30, 256.20, 88000000),\n    ('TSLA', CURRENT_DATE,     256.90, 261.50, 262.10, 256.50, 95000000);\n\nINSERT INTO investors (name, email) VALUES\n    ('Alice Trader', 'alice@invest.com'),\n    ('Bob Warren', 'bob@invest.com'),\n    ('Carol Bull', 'carol@invest.com');\n\nINSERT INTO portfolios (investor_id, name, cash_balance) VALUES\n    (1, 'Alice Growth Portfolio', 5420.50),\n    (2, 'Bob Value Picks', 12890.00),\n    (3, 'Carol Tech Heavy', 2100.00);\n\nINSERT INTO holdings (portfolio_id, ticker, shares, avg_cost_basis) VALUES\n    (1, 'AAPL', 15, 210.50),\n    (1, 'NVDA', 20, 125.80),\n    (1, 'MSFT', 8, 400.20),\n    (2, 'AAPL', 50, 185.40),\n    (2, 'GOOGL', 30, 180.60),\n    (2, 'JPM', 25, 195.80),\n    (3, 'NVDA', 40, 110.20),\n    (3, 'MSFT', 12, 390.50),\n    (3, 'TSLA', 15, 220.40);\n\nINSERT INTO trades (portfolio_id, ticker, trade_type, shares, price_per_share, total_amount, traded_at) VALUES\n    (1, 'AAPL', 'buy', 15, 210.50, 3157.50, DATE_SUB(NOW(), INTERVAL 90 DAY)),\n    (1, 'NVDA', 'buy', 20, 125.80, 2516.00, DATE_SUB(NOW(), INTERVAL 60 DAY)),\n    (1, 'MSFT', 'buy', 8, 400.20, 3201.60, DATE_SUB(NOW(), INTERVAL 30 DAY)),\n    (2, 'AAPL', 'buy', 50, 185.40, 9270.00, DATE_SUB(NOW(), INTERVAL 120 DAY)),\n    (2, 'GOOGL', 'buy', 30, 180.60, 5418.00, DATE_SUB(NOW(), INTERVAL 90 DAY)),\n    (3, 'NVDA', 'buy', 40, 110.20, 4408.00, DATE_SUB(NOW(), INTERVAL 180 DAY)),\n    (3, 'TSLA', 'buy', 15, 220.40, 3306.00, DATE_SUB(NOW(), INTERVAL 60 DAY));";
+const STOCK_MARKET_QUERY_MARKER = "-- STUDENT QUERY STARTS BELOW";
 
 const CAMERA_INTERVAL_MINUTES = 5;
 const MEDIAPIPE_VERSION = "1.5.0";
@@ -261,6 +266,11 @@ let pythonRunSavePromise = null;
 let pythonEditorReady = false;
 let pythonInitialCode = "";
 let pythonAssessmentRendered = false;
+let sqlEditorFrame = null;
+let sqlEditorReady = false;
+let sqlEditorCode = "";
+let sqlEditorHasSource = false;
+let sqlDraftTimer = null;
 let sqlQueryInput = null;
 let sqlOutputInput = null;
 let sqlStatusNode = null;
@@ -328,6 +338,13 @@ window.addEventListener("message", event => {
     handleOneCompilerMessage(event.data);
     return;
   }
+  if (sqlEditorFrame && event.source === sqlEditorFrame.contentWindow) {
+    let expectedOrigin = "";
+    try { expectedOrigin = new URL(sqlEditorFrame.src).origin; } catch (error) { return; }
+    if (event.origin !== expectedOrigin) return;
+    handleOneCompilerSqlMessage(event.data);
+    return;
+  }
   if (!ALLOWED_RESPONSE_ORIGINS(event.origin)) return;
   const message = event.data;
   if (!message || message.type !== "CLIENT_ASSESSMENT_RESPONSE" || typeof message.payload !== "string") return;
@@ -387,6 +404,9 @@ function applyServerAnswers(serverAnswers) {
 function showActiveSession(data, restored) {
   sqlDraftQuery = data.sqlState && typeof data.sqlState.sqlQuery === "string" ? data.sqlState.sqlQuery : "";
   sqlDraftOutput = data.sqlState && typeof data.sqlState.sqlOutput === "string" ? data.sqlState.sqlOutput : "";
+  sqlEditorCode = sqlDraftQuery;
+  sqlEditorHasSource = Boolean(sqlDraftQuery);
+  sqlEditorReady = false;
   sqlLastSavedQuery = sqlDraftQuery;
   sqlLastSavedOutput = sqlDraftOutput;
   sqlAssessmentRendered = false;
@@ -559,10 +579,83 @@ function setSqlStatus(message, kind = "normal") {
   sqlStatusNode.style.color = kind === "error" ? "#b91c1c" : kind === "success" ? "#15803d" : "#64748b";
 }
 
+function extractStockQueryFromEditor(source) {
+  const text = String(source == null ? "" : source);
+  const upper = text.toUpperCase();
+  const at = upper.lastIndexOf(STOCK_MARKET_QUERY_MARKER);
+  return at >= 0 ? text.slice(at + STOCK_MARKET_QUERY_MARKER.length).trim() : text.trim();
+}
+
+function buildStockMarketEditorSource(savedSource) {
+  const saved = String(savedSource == null ? "" : savedSource);
+  if (saved.toUpperCase().includes(STOCK_MARKET_QUERY_MARKER)) return saved;
+  const query = saved.trim();
+  return STOCK_MARKET_SCHEMA_SQL + "\n\n" + STOCK_MARKET_QUERY_MARKER +
+    "\n-- Write your SELECT query below. Do not change the setup script above.\n" + query;
+}
+
+function extractSqlCodeFromFiles(files) {
+  if (!Array.isArray(files)) return null;
+  const file = files.find(item => item && typeof item.content === "string" && /\.sql$/i.test(String(item.name || ""))) ||
+    files.find(item => item && typeof item.content === "string");
+  return file ? String(file.content) : null;
+}
+
+function populateStockMarketSqlEditor() {
+  if (!sqlEditorFrame || !sqlEditorFrame.contentWindow || isCompleted) return;
+  const source = buildStockMarketEditorSource(sqlDraftQuery);
+  sqlEditorCode = source;
+  sqlEditorHasSource = true;
+  if (sqlQueryInput) sqlQueryInput.value = extractStockQueryFromEditor(source);
+  sqlEditorFrame.contentWindow.postMessage({
+    eventType: "populateCode",
+    language: "mysql",
+    files: [{ name: "main.sql", content: source }]
+  }, "*");
+  sqlEditorReady = true;
+  scheduleSqlDraftSave();
+  setSqlStatus("MySQL workspace loaded with the Stock Market schema. Your SQL draft autosaves while you work.", "success");
+}
+
+function handleOneCompilerSqlMessage(data) {
+  if (!data || typeof data !== "object" || isCompleted) return;
+  const incomingCode = extractSqlCodeFromFiles(data.files);
+  if (incomingCode !== null) {
+    sqlEditorCode = incomingCode;
+    sqlEditorHasSource = true;
+    sqlDraftQuery = incomingCode;
+    if (sqlQueryInput) sqlQueryInput.value = extractStockQueryFromEditor(incomingCode);
+    scheduleSqlDraftSave();
+  }
+
+  // OneCompiler may include the result in its message. Keep the manual output box as a fallback.
+  const result = data.result && typeof data.result === "object" ? data.result : null;
+  const stdout = result && typeof result.stdout === "string" ? result.stdout : "";
+  if (stdout.trim()) {
+    sqlDraftOutput = stdout;
+    if (sqlOutputInput) sqlOutputInput.value = stdout;
+    scheduleSqlDraftSave();
+    setSqlStatus("SQL execution output received. Saving query and output…", "success");
+  }
+}
+
+function scheduleSqlDraftSave() {
+  if (!sessionState || isCompleted) return;
+  if (sqlDraftTimer) clearTimeout(sqlDraftTimer);
+  setSqlStatus("SQL changed. Saving your latest query and output…");
+  sqlDraftTimer = setTimeout(() => {
+    sqlDraftTimer = null;
+    saveSqlSubmissionNow()
+      .then(() => setSqlStatus("Latest SQL query and output autosaved securely.", "success"))
+      .catch(error => setSqlStatus("SQL autosave failed: " + error.message, "error"));
+  }, 1200);
+}
+
 function renderSqlSection() {
   if (!sessionState || isCompleted) return;
   sqlAssessmentRendered = true;
   pythonAssessmentRendered = false;
+  pythonEditorFrame = null;
   assessmentArea.replaceChildren();
 
   const heading = document.createElement("h3");
@@ -575,23 +668,59 @@ function renderSqlSection() {
 
   const scenario = document.createElement("p");
   scenario.className = "sql-question-text";
-  scenario.textContent = "A stock investment company wants to view the investments made by its customers. Using the existing Stock Market database, write one SQL query using the investors, portfolios, holdings, and companies tables to generate a Stock Investment Report showing the investor's name, portfolio name, stock ticker, company name, number of shares held, and average cost per share. Also calculate the total investment amount for each stock by multiplying the number of shares by the average cost per share and round the result to two decimal places. Display the report in ascending order of investor name and stock ticker.";
+  scenario.textContent = "A stock investment company wants to view the investments made by its customers. Using the Stock Market database, write one SQL query using the investors, portfolios, holdings, and companies tables to generate a Stock Investment Report showing the investor's name, portfolio name, stock ticker, company name, number of shares held, and average cost per share. Also calculate the total investment amount for each stock by multiplying the number of shares by the average cost per share and round the result to two decimal places. Display the report in ascending order of investor name and stock ticker.";
 
   const note = document.createElement("p");
   note.className = "sql-note";
-  note.textContent = "Use the built-in Stock Market database in the MySQL Playground. Do not create or insert the database tables.";
+  note.textContent = "The Stock Market schema and sample data are loaded into the MySQL editor below. Do not modify the setup script above the STUDENT QUERY marker. Write your SELECT query below that marker. Each Run starts by recreating the tables and loading the data.";
 
   const playground = document.createElement("a");
-  playground.href = "https://compilebytes.com/tools/mysql";
+  playground.href = "https://onecompiler.com/mysql";
   playground.target = "_blank";
   playground.rel = "noopener noreferrer";
   playground.className = "sql-playground-link";
-  playground.textContent = "Open MySQL Playground";
+  playground.textContent = "Open MySQL editor in a separate tab (fallback)";
+
+  const workspace = document.createElement("div");
+  workspace.className = "sql-workspace";
+  const editorLabel = document.createElement("h4");
+  editorLabel.className = "sql-subheading";
+  editorLabel.textContent = "OneCompiler MySQL workspace";
+  sqlEditorFrame = document.createElement("iframe");
+  sqlEditorFrame.id = "oneCompilerMySqlEditor";
+  sqlEditorFrame.title = "MySQL coding workspace";
+  sqlEditorFrame.src = "https://onecompiler.org/embed/mysql?codeChangeEvent=true&listenToEvents=true&hideLanguageSelection=true&hideNew=true&hideTitle=true";
+  sqlEditorFrame.loading = "eager";
+  sqlEditorFrame.setAttribute("allowfullscreen", "allowfullscreen");
+  sqlEditorFrame.style.width = "100%";
+  sqlEditorFrame.style.minHeight = "560px";
+  sqlEditorFrame.style.border = "1px solid #cbd5e1";
+  sqlEditorFrame.style.borderRadius = "12px";
+  sqlEditorFrame.addEventListener("load", () => setTimeout(populateStockMarketSqlEditor, 1500));
+
+  const status = document.createElement("p");
+  status.className = "save-status";
+  status.setAttribute("role", "status");
+  sqlStatusNode = status;
+  status.textContent = "Loading MySQL workspace…";
+  workspace.append(editorLabel, sqlEditorFrame, status);
+
+  const setupCopy = document.createElement("button");
+  setupCopy.type = "button";
+  setupCopy.className = "secondary-button";
+  setupCopy.textContent = "Copy Stock Market setup script (for separate-tab fallback)";
+  setupCopy.addEventListener("click", async () => {
+    try {
+      await navigator.clipboard.writeText(buildStockMarketEditorSource(""));
+      setSqlStatus("Stock Market setup script copied. Paste it into the separate MySQL editor, then write your query below the marker.", "success");
+    } catch (error) {
+      setSqlStatus("Clipboard access was blocked. Use the embedded editor or manually copy the setup script from the supplied schema file.", "error");
+    }
+  });
 
   const columnsTitle = document.createElement("h4");
   columnsTitle.className = "sql-subheading";
   columnsTitle.textContent = "Required output columns";
-
   const columns = document.createElement("p");
   columns.className = "sql-column-list";
   columns.textContent = "investor_name, portfolio_name, ticker, company_name, shares_held, avg_cost_basis, total_investment";
@@ -599,7 +728,6 @@ function renderSqlSection() {
   const sampleTitle = document.createElement("h4");
   sampleTitle.className = "sql-subheading";
   sampleTitle.textContent = "Sample expected output (4 sample records only)";
-
   const sampleWrap = document.createElement("div");
   sampleWrap.className = "sql-sample-table-wrap";
   const sampleTable = document.createElement("table");
@@ -634,37 +762,39 @@ function renderSqlSection() {
 
   const sampleInstruction = document.createElement("p");
   sampleInstruction.className = "sql-note";
-  sampleInstruction.textContent = "The table above shows only four sample records. Your query must return all matching stock holdings from the database. When copying results, include the column headings and all records, but do not include execution messages.";
+  sampleInstruction.textContent = "The table above shows only four sample records. Your query must return all nine holdings. The editor sends code changes to the portal for autosaving. If the Run result is not captured automatically, copy the complete result grid and paste it into the output box below; that box also autosaves.";
 
   const queryLabel = document.createElement("label");
   queryLabel.className = "sql-input-label";
   queryLabel.setAttribute("for", "stockSqlQuery");
-  queryLabel.textContent = "Paste your SQL query";
+  queryLabel.textContent = "SQL query captured from the editor (manual fallback)";
   sqlQueryInput = document.createElement("textarea");
   sqlQueryInput.id = "stockSqlQuery";
   sqlQueryInput.className = "sql-textarea";
-  sqlQueryInput.rows = 8;
-  sqlQueryInput.placeholder = "Paste the SELECT query you executed in the MySQL Playground.";
-  sqlQueryInput.value = sqlDraftQuery;
-  sqlQueryInput.addEventListener("input", () => { sqlDraftQuery = sqlQueryInput.value; });
+  sqlQueryInput.rows = 5;
+  sqlQueryInput.placeholder = "If the embedded editor is unavailable, paste your SELECT query here.";
+  sqlQueryInput.value = extractStockQueryFromEditor(sqlDraftQuery);
+  sqlQueryInput.addEventListener("input", () => {
+    sqlEditorCode = sqlQueryInput.value;
+    sqlEditorHasSource = false;
+    sqlDraftQuery = sqlQueryInput.value;
+    scheduleSqlDraftSave();
+  });
 
   const outputLabel = document.createElement("label");
   outputLabel.className = "sql-input-label";
   outputLabel.setAttribute("for", "stockSqlOutput");
-  outputLabel.textContent = "Paste the complete query output (include column headings)";
+  outputLabel.textContent = "Execution output (autosaved; paste here if not captured from the editor)";
   sqlOutputInput = document.createElement("textarea");
   sqlOutputInput.id = "stockSqlOutput";
   sqlOutputInput.className = "sql-textarea sql-output-textarea";
   sqlOutputInput.rows = 10;
-  sqlOutputInput.placeholder = "Copy the complete result grid from the MySQL Playground and paste it here. Include all 9 records and the column headings.";
+  sqlOutputInput.placeholder = "Paste the complete result table, including column headings and all 9 records.";
   sqlOutputInput.value = sqlDraftOutput;
-  sqlOutputInput.addEventListener("input", () => { sqlDraftOutput = sqlOutputInput.value; });
-
-  const status = document.createElement("p");
-  status.className = "save-status";
-  status.setAttribute("role", "status");
-  sqlStatusNode = status;
-  status.textContent = sqlLastSavedQuery !== null ? "Previously saved SQL work restored." : "Paste your query and its complete output, then save.";
+  sqlOutputInput.addEventListener("input", () => {
+    sqlDraftOutput = sqlOutputInput.value;
+    scheduleSqlDraftSave();
+  });
 
   const buttons = document.createElement("div");
   buttons.className = "review-actions sql-actions";
@@ -678,7 +808,7 @@ function renderSqlSection() {
       await flushSqlSubmission();
       renderMcqSection();
     } catch (error) {
-      setSqlStatus("SQL work could not be saved. Please try again. " + error.message, "error");
+      setSqlStatus("SQL work could not be saved. Please retry. " + error.message, "error");
     }
   });
 
@@ -690,8 +820,8 @@ function renderSqlSection() {
   save.addEventListener("click", async () => {
     try {
       save.disabled = true;
-      const result = await saveSqlSubmissionNow();
-      setSqlStatus(result.message || "SQL query and output saved successfully.", "success");
+      const result = await flushSqlSubmission();
+      setSqlStatus(result && result.sqlFeedback ? result.sqlFeedback : "SQL query and output saved. The latest saved work will be evaluated at submission.", "success");
     } catch (error) {
       setSqlStatus("SQL save failed: " + error.message, "error");
     } finally {
@@ -710,26 +840,39 @@ function renderSqlSection() {
       await flushSqlSubmission();
       renderPythonSection();
     } catch (error) {
-      setSqlStatus("SQL work could not be saved. Please try again. " + error.message, "error");
+      setSqlStatus("SQL work could not be saved. Please retry. " + error.message, "error");
     } finally {
       next.disabled = isSubmitting;
     }
   });
-  buttons.append(back, save, next);
+  buttons.append(back, setupCopy, save, next);
 
-  assessmentArea.append(heading, marks, scenario, note, playground, columnsTitle, columns,
-    sampleTitle, sampleWrap, sampleInstruction, queryLabel, sqlQueryInput,
-    outputLabel, sqlOutputInput, status, buttons);
+  assessmentArea.append(heading, marks, scenario, note, playground, workspace,
+    columnsTitle, columns, sampleTitle, sampleWrap, sampleInstruction,
+    queryLabel, sqlQueryInput, outputLabel, sqlOutputInput, buttons);
+}
+
+function currentSqlSource() {
+  return sqlEditorHasSource ? sqlEditorCode : (sqlQueryInput ? sqlQueryInput.value : sqlDraftQuery);
 }
 
 async function saveSqlSubmissionNow() {
   if (!sessionState || isCompleted) return { ok: false, message: "Assessment session is not active." };
-  if (sqlSavePromise) return sqlSavePromise;
-  sqlDraftQuery = sqlQueryInput ? sqlQueryInput.value : sqlDraftQuery;
-  sqlDraftOutput = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
-  const query = sqlDraftQuery;
-  const output = sqlDraftOutput;
-  sqlSavePromise = callBackend({
+  if (sqlSavePromise) {
+    const pending = sqlSavePromise;
+    await pending;
+    if (sqlSavePromise === pending) sqlSavePromise = null;
+  }
+
+  const query = currentSqlSource();
+  const output = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
+  sqlDraftQuery = query;
+  sqlDraftOutput = output;
+  if (query === sqlLastSavedQuery && output === sqlLastSavedOutput) {
+    return { ok: true, message: "Latest SQL work is already saved." };
+  }
+
+  const operation = callBackend({
     action: "saveSqlSubmission",
     candidateId: sessionState.candidateId,
     sessionToken: sessionState.sessionToken,
@@ -738,25 +881,33 @@ async function saveSqlSubmissionNow() {
   }).then(result => {
     if (!result.ok) {
       if (result.completed || result.code === "TIME_EXPIRED" || result.code === "ALREADY_SUBMITTED") showCompleted(result);
-      throw new Error(result.message || "SQL submission could not be saved.");
+      throw new Error(result.message || "SQL work could not be saved.");
     }
     sqlLastSavedQuery = query;
     sqlLastSavedOutput = output;
     return result;
-  }).finally(() => { sqlSavePromise = null; });
-  return sqlSavePromise;
+  });
+  sqlSavePromise = operation;
+  try {
+    return await operation;
+  } finally {
+    if (sqlSavePromise === operation) sqlSavePromise = null;
+  }
 }
 
 async function flushSqlSubmission() {
-  const query = sqlQueryInput ? sqlQueryInput.value : sqlDraftQuery;
+  if (sqlDraftTimer) {
+    clearTimeout(sqlDraftTimer);
+    sqlDraftTimer = null;
+  }
+  if (sqlSavePromise) await sqlSavePromise;
+  const query = currentSqlSource();
   const output = sqlOutputInput ? sqlOutputInput.value : sqlDraftOutput;
   sqlDraftQuery = query;
   sqlDraftOutput = output;
   if (query === sqlLastSavedQuery && output === sqlLastSavedOutput) return true;
   if (!query.trim() && !output.trim() && sqlLastSavedQuery === null) return true;
-  const result = await saveSqlSubmissionNow();
-  if (result.ok === false) return false;
-  return true;
+  return await saveSqlSubmissionNow();
 }
 
 function setPythonStatus(message, kind = "normal") {
@@ -946,6 +1097,8 @@ function handleOneCompilerMessage(data) {
 function renderPythonSection() {
   if (!sessionState || isCompleted) return;
   sqlAssessmentRendered = false;
+  sqlEditorFrame = null;
+  sqlEditorReady = false;
   pythonAssessmentRendered = true;
   assessmentArea.replaceChildren();
 
@@ -1077,6 +1230,7 @@ function startCountdown(deadlineValue) {
 
 async function submitAssessment(automatic) {
   if (!sessionState || isSubmitting || isCompleted) return;
+  if (sqlDraftTimer) { clearTimeout(sqlDraftTimer); sqlDraftTimer = null; }
   if (!automatic && !window.confirm("Submit your assessment now? You will not be able to change your answers after submission.")) return;
 
   isSubmitting = true;
@@ -1125,9 +1279,12 @@ async function submitAssessment(automatic) {
 function showCompleted(result) {
   if (timerInterval) clearInterval(timerInterval);
   if (pythonDraftTimer) clearTimeout(pythonDraftTimer);
+  if (sqlDraftTimer) clearTimeout(sqlDraftTimer);
   pythonDraftTimer = null;
+  sqlDraftTimer = null;
   isCompleted = true;
   pythonEditorFrame = null;
+  sqlEditorFrame = null;
   stopCameraMonitoring(true);
   isSubmitting = false;
   loginSection.hidden = true;
